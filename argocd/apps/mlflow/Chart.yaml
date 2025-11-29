@@ -1,0 +1,10 @@
+apiVersion: v2
+name: postgresql
+version: 0.1.0
+appVersion: "0.0.1"
+description: postgresql
+type: application
+dependencies:
+- name: mlflow
+  version: 1.8.0
+  repository: https://community-charts.github.io/helm-charts

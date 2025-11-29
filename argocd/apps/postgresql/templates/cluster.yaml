@@ -1,0 +1,26 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: mlflow
+spec:
+  instances: 1
+  storage:
+    size: 1Gi
+  managed:
+    roles:
+    - name: mlflow
+      createdb: true
+      login: true
+      connectionLimit: -1
+      ensure: present
+      inherit: true
+      passwordSecret:
+        name: mlflow-postgresql-credentials
+  bootstrap:
+    initdb:
+      database: mlflow
+      owner: mlflow
+      secret: 
+        name: mlflow-postgresql-credentials
+  monitoring:
+    enablePodMonitor: true
