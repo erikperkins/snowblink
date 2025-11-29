@@ -1,0 +1,10 @@
+apiVersion: v2
+name: milvus
+version: 0.1.0
+appVersion: "0.0.1"
+description: milvus
+type: application
+dependencies:
+- name: milvus
+  version: 5.0.9
+  repository: https://zilliztech.github.io/milvus-helm
