@@ -1,0 +1,13 @@
+apiVersion: v2
+name: minio
+version: 0.1.0
+appVersion: "0.0.1"
+description: minio
+type: application
+dependencies:
+  - name: operator
+    version: 7.1.1
+    repository: "https://operator.min.io"
+  - name: tenant
+    version: 7.1.1
+    repository: "https://operator.min.io"

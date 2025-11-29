@@ -1,0 +1,11 @@
+operator: {}
+tenant:
+  tenant:
+    name: tenant
+    pools:
+      - servers: 2
+        volumesPerServer: 2
+        size: 512Mi
+        name: pool-0
+    certificate:
+      requestAutoCert: false
