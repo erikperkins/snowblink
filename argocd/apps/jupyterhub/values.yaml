@@ -1,0 +1,48 @@
+jupyterhub:
+  singleuser:
+    image:
+      name: quay.io/jupyter/scipy-notebook
+      tag: python-3.13.7
+    profileList:
+    - display_name: "Basic"
+      description: "Python 3.13.7 Notebook"
+      default: true
+    - display_name: "Pytorch"
+      description: "Pytorch / CUDA 12 / Python 3.13.7 Notebook"
+      kubespawner_override:
+        image: quay.io/jupyter/pytorch-notebook:cuda12-python-3.13.7
+    serviceAccountName: singleuser
+    networkPolicy:
+      enabled: false
+    allowPrivilegeEscalation: true
+    extraEnv:
+      GRANT_SUDO: "yes"
+    cmd: null
+    uid: 0
+  ingress:
+    enabled: false
+  proxy:
+    service:
+      type: ClusterIP
+    chp:
+      revisionHistoryLimit: 1
+  scheduling:
+    userScheduler:
+      replicas: 1
+  hub:
+    revisionHistoryLimit: 1
+    config:
+      Authenticator:
+        admin_users:
+        - admin
+        allowed_users:
+        - perkins
+      NativeAuthenticator:
+        check_common_password: true
+        minimum_password_length: 8
+        open_signup: true
+        ask_email_on_signup: false
+      JupyterHub:
+        authenticator_class: native
+      ConfigurableHTTPProxy:
+        api_token: apitoken

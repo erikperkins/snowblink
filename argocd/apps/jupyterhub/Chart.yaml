@@ -1,0 +1,10 @@
+apiVersion: v2
+name: jupyterhub
+version: 0.1.0
+appVersion: "0.0.1"
+description: jupyterhub
+type: application
+dependencies:
+- name: jupyterhub
+  version: 4.3.1
+  repository: https://hub.jupyter.org/helm-chart
