@@ -25,3 +25,9 @@ Tunnel to server
 ```bash
 minikube -n argocd service argocd-server --url
 ```
+
+### Grafana
+The default username is `admin`. The password can be obtained by
+```bash
+kubectl -n prometheus get secret prometheus-grafana -o jsonpath="{.data.admin-password}" | base64 --decode; echo
+```

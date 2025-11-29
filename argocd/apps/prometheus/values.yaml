@@ -1,0 +1,8 @@
+kube-prometheus-stack:
+  fullnameOverride: prometheus
+  kube-state-metrics:
+    metricLabelsAllowlist: "pods=[*]"
+  prometheus:
+    prometheusSpec:
+      podMonitorSelectorNilUsesHelmValues: false
+      serviceMonitorSelectorNilUsesHelmValues: false

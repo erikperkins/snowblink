@@ -70,4 +70,4 @@ traefik:
       enabled: true
   metrics:
     prometheus:
-      enabled: false
+      enabled: true
