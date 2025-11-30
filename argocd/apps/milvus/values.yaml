@@ -6,7 +6,16 @@ milvus:
     enabled: false
   woodpecker:
     enabled: true
+    replicacount: 2
+    persistence:
+      size: 1Gi
   streaming:
     enabled: true
   indexNode:
     enabled: false
+  minio:
+    persistence:
+      size: 1Gi
+  etcd:
+    persistence:
+      size: 1Gi
