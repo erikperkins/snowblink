@@ -1,0 +1,32 @@
+vllm-stack:
+  servingEngineSpec:
+    runtimeClassName: ""
+    modelSpec:
+    - name: llama
+      repository: "vllm/vllm-openai"
+      tag: "v0.11.2"
+      imagePullPolicy: IfNotPresent
+      modelURL: "meta-llama/Llama-3.2-1B-Instruct"
+      replicaCount: 1
+      requestCPU: 4
+      requestMemory: 4Gi
+      requestGPU: 0.5
+      pvcStorage: 4Gi
+      vllmConfig:
+        enableChunkedPrefill: false
+        enablePrefixCaching: false
+        maxModelLen: 8192
+        dtype: bfloat16
+        extraArgs:
+        - "--disable-log-requests"
+        - "--gpu-memory-utilization=0.4"
+      hf_token:
+        secretName: huggingface
+        secretKey: token
+  routerSpec:
+    enableRouter: true
+    resources:
+      requests:
+        memory: 512Mi
+      limits:
+        memory: 1Gi

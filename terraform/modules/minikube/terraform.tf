@@ -4,5 +4,10 @@ terraform {
       source = "scott-the-programmer/minikube"
       version = "0.6.0"
     }
+
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "~> 2.38.0"
+    }
   }
 }

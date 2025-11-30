@@ -1,0 +1,10 @@
+apiVersion: v2
+name: vllm
+version: 0.1.0
+appVersion: "0.0.1"
+description: vllm
+type: application
+dependencies:
+- name: vllm-stack
+  version: 0.1.8
+  repository: https://vllm-project.github.io/production-stack

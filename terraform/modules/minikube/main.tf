@@ -28,3 +28,34 @@ resource "minikube_cluster" "rag" {
     EOF
   }
 }
+
+
+resource "kubernetes_namespace" "secrets" {
+  depends_on = [minikube_cluster.rag]
+
+  metadata {
+    name = "secrets"
+  }
+}
+
+
+resource "kubernetes_secret" "huggingface" {
+  depends_on = [kubernetes_namespace.secrets]
+
+  metadata {
+    name = "huggingface"
+    namespace = "secrets"
+    annotations = {
+      "reflector.v1.k8s.emberstack.com/reflection-allowed" = "true"
+      "reflector.v1.k8s.emberstack.com/reflection-auto-enabled" = "true"
+      "reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces" = "vllm"
+      "reflector.v1.k8s.emberstack.com/reflection-auto-namespaces" = "vllm"
+    }
+  }
+
+  data = {
+    token = yamldecode(file("../../secrets.yaml")).huggingface.token
+  }
+
+  immutable = true
+}
