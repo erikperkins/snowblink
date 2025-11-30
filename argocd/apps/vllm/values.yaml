@@ -6,20 +6,77 @@ vllm-stack:
       repository: "vllm/vllm-openai"
       tag: "v0.11.2"
       imagePullPolicy: IfNotPresent
-      modelURL: "meta-llama/Llama-3.2-1B-Instruct"
+      modelURL: "meta-llama/Llama-3.2-3B-Instruct"
       replicaCount: 1
       requestCPU: 4
-      requestMemory: 4Gi
-      requestGPU: 0.5
-      pvcStorage: 4Gi
+      requestMemory: 7Gi
+      requestGPU: 0.4
+      pvcStorage: 7Gi
       vllmConfig:
         enableChunkedPrefill: false
         enablePrefixCaching: false
-        maxModelLen: 8192
+        maxModelLen: 4096
         dtype: bfloat16
         extraArgs:
         - "--disable-log-requests"
         - "--gpu-memory-utilization=0.4"
+        - "--trust-remote-code"
+        - "--enable-sleep-mode"
+      env:
+        - name: VLLM_SERVER_DEV_MODE
+          value: "1"
+      hf_token:
+        secretName: huggingface
+        secretKey: token
+    - name: nomic
+      repository: "vllm/vllm-openai"
+      tag: "v0.11.2"
+      imagePullPolicy: IfNotPresent
+      modelURL: "nomic-ai/nomic-embed-text-v1.5"
+      replicaCount: 1
+      requestCPU: 2
+      requestMemory: 1Gi
+      requestGPU: 0.2
+      pvcStorage: 1Gi
+      vllmConfig:
+        enableChunkedPrefill: false
+        enablePrefixCaching: false
+        maxModelLen: 1024
+        dtype: bfloat16
+        extraArgs:
+        - "--disable-log-requests"
+        - "--gpu-memory-utilization=0.1"
+        - "--trust-remote-code"
+        - "--enable-sleep-mode"
+      env:
+        - name: VLLM_SERVER_DEV_MODE
+          value: "1"
+      hf_token:
+        secretName: huggingface
+        secretKey: token
+    - name: mxbai
+      repository: "vllm/vllm-openai"
+      tag: "v0.11.2"
+      imagePullPolicy: IfNotPresent
+      modelURL: "mixedbread-ai/mxbai-rerank-base-v2"
+      replicaCount: 1
+      requestCPU: 2
+      requestMemory: 1.5Gi
+      requestGPU: 0.2
+      pvcStorage: 1.5Gi
+      vllmConfig:
+        enableChunkedPrefill: false
+        enablePrefixCaching: false
+        maxModelLen: 1024
+        dtype: bfloat16
+        extraArgs:
+        - "--disable-log-requests"
+        - "--gpu-memory-utilization=0.2"
+        - "--trust-remote-code"
+        - "--enable-sleep-mode"
+      env:
+        - name: VLLM_SERVER_DEV_MODE
+          value: "1"
       hf_token:
         secretName: huggingface
         secretKey: token

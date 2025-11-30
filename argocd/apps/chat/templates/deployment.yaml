@@ -17,13 +17,21 @@ spec:
     spec:
       containers:
       - name: streamlit
-        image: erikperkins/chat:316b938
+        image: erikperkins/chat:25f6f62
         imagePullPolicy: IfNotPresent
         env:
-        - name: OPENAI_API_BASE
+        - name: LLM_API_BASE
           value: http://vllm-llama-engine-service.vllm.svc.cluster.local/v1
-        - name: MODEL
-          value: "hosted_vllm/meta-llama/Llama-3.2-1B-Instruct"
+        - name: LLM
+          value: hosted_vllm/meta-llama/Llama-3.2-3B-Instruct
+        - name: EMBED_API_BASE
+          value: http://vllm-nomic-engine-service.vllm.svc.cluster.local/v1
+        - name: EMBED
+          value: hosted_vllm/nomic-ai/nomic-embed-text-v1.5
+        - name: RERANK_API_BASE
+          value: http://vllm-mxbai-engine-service.vllm.svc.cluster.local/v2/rerank
+        - name: RERANK
+          value: hosted_vllm/mixedbreadai/mxbai/rerank-base-v2
         ports:
         - containerPort: 8501
         livenessProbe:
@@ -40,7 +48,7 @@ spec:
           timeoutSeconds: 1
         resources:
           limits:
-            cpu: 1
+            cpu: "1"
             memory: 1Gi
           requests:
             cpu: 100m
