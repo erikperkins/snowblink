@@ -72,7 +72,8 @@ vllm-stack:
         extraArgs:
         - "--disable-log-requests"
         - "--gpu-memory-utilization=0.2"
-        - "--trust-remote-code"
+        - "--hf_overrides"
+        - '{"architectures": ["Qwen2ForSequenceClassification"],"classifier_from_token": ["0", "1"], "method": "from_2_way_softmax"}'
         - "--enable-sleep-mode"
       env:
         - name: VLLM_SERVER_DEV_MODE
