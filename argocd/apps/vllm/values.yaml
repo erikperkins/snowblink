@@ -41,7 +41,7 @@ vllm-stack:
       vllmConfig:
         enableChunkedPrefill: false
         enablePrefixCaching: false
-        maxModelLen: 1024
+        maxModelLen: &max_chunk_length 2048
         dtype: bfloat16
         extraArgs:
         - "--disable-log-requests"
@@ -67,7 +67,7 @@ vllm-stack:
       vllmConfig:
         enableChunkedPrefill: false
         enablePrefixCaching: false
-        maxModelLen: 1024
+        maxModelLen: *max_chunk_length
         dtype: bfloat16
         extraArgs:
         - "--disable-log-requests"
