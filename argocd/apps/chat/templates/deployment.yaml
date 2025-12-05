@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: streamlit
-        image: erikperkins/chat:acc0cbb
+        image: erikperkins/chat:5edddb4
         imagePullPolicy: IfNotPresent
         env:
         - name: LLM_API_BASE
@@ -34,6 +34,10 @@ spec:
           value: hosted_vllm/mixedbread-ai/mxbai-rerank-base-v2
         - name: MILVUS
           value: http://milvus.milvus.svc.cluster.local:19530
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://simplest-collector.opentelemetry.svc.cluster.local:4318
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: http/json
         ports:
         - containerPort: 8501
         livenessProbe:

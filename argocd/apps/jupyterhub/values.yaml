@@ -26,6 +26,8 @@ jupyterhub:
       type: ClusterIP
     chp:
       revisionHistoryLimit: 1
+    annotations:
+      instrumentation.opentelemetry.io/inject-nodejs: "opentelemetry/instrumentation"
   scheduling:
     userScheduler:
       replicas: 1
@@ -46,3 +48,5 @@ jupyterhub:
         authenticator_class: native
       ConfigurableHTTPProxy:
         api_token: apitoken
+    annotations:
+      instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
