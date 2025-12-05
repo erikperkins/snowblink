@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: streamlit
-        image: erikperkins/chat:25f6f62
+        image: erikperkins/chat:acc0cbb
         imagePullPolicy: IfNotPresent
         env:
         - name: LLM_API_BASE
@@ -31,7 +31,7 @@ spec:
         - name: RERANK_API_BASE
           value: http://vllm-mxbai-engine-service.vllm.svc.cluster.local/v2/rerank
         - name: RERANK
-          value: hosted_vllm/mixedbreadai/mxbai/rerank-base-v2
+          value: hosted_vllm/mixedbread-ai/mxbai-rerank-base-v2
         - name: MILVUS
           value: http://milvus.milvus.svc.cluster.local:19530
         ports:
