@@ -11,4 +11,6 @@ tenant:
       requestAutoCert: false
     metrics:
       enabled: true
+    buckets:
+    - mlflow
     prometheusOperator: true

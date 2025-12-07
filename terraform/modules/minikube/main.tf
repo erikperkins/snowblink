@@ -59,3 +59,4 @@ resource "kubernetes_secret" "huggingface" {
 
   immutable = true
 }
+
