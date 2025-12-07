@@ -17,14 +17,21 @@ vllm-stack:
       requestMemory: 7Gi
       requestGPU: 0.4
       pvcStorage: 7Gi
+      extraVolumes:
+      - name: logconfig
+        configMap:
+          name: logconfig
+      extraVolumeMounts:
+      - name: logconfig
+        mountPath: "/vllm-workspace/logconfig"
       vllmConfig:
         enableChunkedPrefill: false
         enablePrefixCaching: false
         maxModelLen: 4096
         dtype: bfloat16
+        gpuMemoryUtilization: 0.4
         extraArgs:
-        - "--disable-log-requests"
-        - "--gpu-memory-utilization=0.4"
+        - "--enable-log-requests"
         - "--trust-remote-code"
         - "--enable-sleep-mode"
       env:
@@ -45,14 +52,21 @@ vllm-stack:
       requestMemory: 1Gi
       requestGPU: 0.2
       pvcStorage: 1Gi
+      extraVolumes:
+      - name: logconfig
+        configMap:
+          name: logconfig
+      extraVolumeMounts:
+      - name: logconfig
+        mountPath: "/vllm-workspace/logconfig"
       vllmConfig:
         enableChunkedPrefill: false
         enablePrefixCaching: false
         maxModelLen: &max_chunk_length 2048
         dtype: bfloat16
+        gpuMemoryUtilization: 0.1
         extraArgs:
-        - "--disable-log-requests"
-        - "--gpu-memory-utilization=0.1"
+        - "--enable-log-requests"
         - "--trust-remote-code"
         - "--enable-sleep-mode"
       env:
@@ -73,14 +87,21 @@ vllm-stack:
       requestMemory: 1.5Gi
       requestGPU: 0.2
       pvcStorage: 1.5Gi
+      extraVolumes:
+      - name: logconfig
+        configMap:
+          name: logconfig
+      extraVolumeMounts:
+      - name: logconfig
+        mountPath: "/vllm-workspace/logconfig"
       vllmConfig:
         enableChunkedPrefill: false
         enablePrefixCaching: false
         maxModelLen: *max_chunk_length
         dtype: bfloat16
+        gpuMemoryUtilization: 0.2
         extraArgs:
-        - "--disable-log-requests"
-        - "--gpu-memory-utilization=0.2"
+        - "--enable-log-requests"
         - "--hf_overrides"
         - '{"architectures": ["Qwen2ForSequenceClassification"],"classifier_from_token": ["0", "1"], "method": "from_2_way_softmax"}'
         - "--enable-sleep-mode"

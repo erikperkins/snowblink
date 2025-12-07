@@ -15,8 +15,6 @@ spec:
     env:
       - name: OTEL_EXPORTER_OTLP_ENDPOINT
         value: http://simplest-collector.opentelemetry.svc.cluster.local:4318
-      - name: OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED
-        value: "true"
   go:
     env:
       - name: OTEL_EXPORTER_OTLP_ENDPOINT

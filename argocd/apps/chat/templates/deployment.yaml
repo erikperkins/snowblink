@@ -3,22 +3,32 @@ kind: Deployment
 metadata:
   name: chat
   labels:
-    app: streamlit
+    app: chat
 spec:
   replicas: 1
   revisionHistoryLimit: 0
   selector:
     matchLabels:
-      app: streamlit
+      app: chat
   template:
     metadata:
       labels:
-        app: streamlit
+        app: chat
+      annotations:
+        instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
     spec:
       containers:
-      - name: streamlit
-        image: erikperkins/chat:5edddb4
+      - name: chat
+        image: erikperkins/chat:026aa6e
         imagePullPolicy: IfNotPresent
+        command:
+          - streamlit
+          - run
+          - home.py
+          - "--server.port=8501"
+          - "--server.address=0.0.0.0"
+          - "--server.fileWatcherType=none"
+          - "--logger.level=info"
         env:
         - name: LLM_API_BASE
           value: http://vllm-llama-engine-service.vllm.svc.cluster.local/v1
@@ -36,8 +46,8 @@ spec:
           value: http://milvus.milvus.svc.cluster.local:19530
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
           value: http://simplest-collector.opentelemetry.svc.cluster.local:4318
-        - name: OTEL_EXPORTER_OTLP_PROTOCOL
-          value: http/json
+        - name: OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED
+          value: "true"
         ports:
         - containerPort: 8501
         livenessProbe:

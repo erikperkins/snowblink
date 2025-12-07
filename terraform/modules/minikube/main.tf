@@ -60,3 +60,48 @@ resource "kubernetes_secret" "huggingface" {
   immutable = true
 }
 
+
+resource "kubernetes_secret" "mlflow" {
+  depends_on = [kubernetes_namespace.secrets]
+
+  metadata {
+    name = "mlflow"
+    namespace = "secrets"
+    annotations = {
+      "reflector.v1.k8s.emberstack.com/reflection-allowed" = "true"
+      "reflector.v1.k8s.emberstack.com/reflection-auto-enabled" = "true"
+      "reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces" = "minio"
+      "reflector.v1.k8s.emberstack.com/reflection-auto-namespaces" = "minio"
+    }
+  }
+
+  data = {
+    CONSOLE_ACCESS_KEY =  yamldecode(file("../../secrets.yaml")).minio.mlflow.CONSOLE_ACCESS_KEY
+    CONSOLE_SECRET_KEY =  yamldecode(file("../../secrets.yaml")).minio.mlflow.CONSOLE_SECRET_KEY
+  }
+
+  immutable = true
+}
+
+
+resource "kubernetes_secret" "loki" {
+  depends_on = [kubernetes_namespace.secrets]
+
+  metadata {
+    name = "loki"
+    namespace = "secrets"
+    annotations = {
+      "reflector.v1.k8s.emberstack.com/reflection-allowed" = "true"
+      "reflector.v1.k8s.emberstack.com/reflection-auto-enabled" = "true"
+      "reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces" = "minio"
+      "reflector.v1.k8s.emberstack.com/reflection-auto-namespaces" = "minio"
+    }
+  }
+
+  data = {
+    CONSOLE_ACCESS_KEY =  yamldecode(file("../../secrets.yaml")).minio.loki.CONSOLE_ACCESS_KEY
+    CONSOLE_SECRET_KEY =  yamldecode(file("../../secrets.yaml")).minio.loki.CONSOLE_SECRET_KEY
+  }
+
+  immutable = true
+}

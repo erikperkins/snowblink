@@ -11,6 +11,16 @@ milvus:
       size: 1Gi
   streaming:
     enabled: true
+  extraConfigFiles:
+    user.yaml: |2+
+      trace:
+        exporter: otlp
+        sampleFraction: 1
+        otlp:
+          endpoint: http://simplest-collector.opentelemetry.svc.cluster.local:4317
+          method: grpc
+          secure: false
+        initTimeoutSeconds: 10
   indexNode:
     enabled: false
   minio:
