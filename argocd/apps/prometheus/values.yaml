@@ -2,7 +2,71 @@ kube-prometheus-stack:
   fullnameOverride: prometheus
   kube-state-metrics:
     metricLabelsAllowlist: "pods=[*]"
+    selfMonitor:
+      enabled: false
   prometheus:
     prometheusSpec:
+      retention: 1h
       podMonitorSelectorNilUsesHelmValues: false
       serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitor:
+      selfMonitor: false
+    additionalServiceMonitors:
+    - name: "vllm"
+      selector:
+        matchExpressions:
+        - key: environment
+          operator: In
+          values:
+          - test
+          - router
+        - key: release
+          operator: In
+          values:
+          - test
+          - router
+      namespaceSelector:
+        matchNames:
+        - vllm
+      endpoints:
+      - port: "service-port"
+      - port: "router-sport"
+  alertManager:
+    alertManagerSpec:
+      retention: 1h
+    serviceMonitor:
+      selfMonitor: false
+  thanosRuler:
+    thanosRulerSpec:
+      retention: 1h
+    serviceMonitor:
+      selfMonitor: false
+  prometheusOperator:
+    serviceMonitor:
+      selfMonitor: false
+prometheus-adapter:
+  loglevel: 1
+  prometheus:
+    url: http://prometheus-prometheus.prometheus.svc.cluster.local
+    port: 9090
+  rules:
+    default: true
+    custom:
+    - seriesQuery: '{__name__=~"^vllm:num_requests_waiting$"}'
+      resources:
+        overrides:
+          namespace:
+            resource: "namespace"
+      name:
+        matches: ""
+        as: "vllm_num_requests_waiting"
+      metricsQuery: sum by(namespace) (vllm:num_requests_waiting)
+    - seriesQuery: '{__name__=~"^vllm:num_requests_running$"}'
+      resources:
+        overrides:
+          namespace:
+            resource: "namespace"
+      name:
+        matches: ""
+        as: "vllm_num_requests_running"
+      metricsQuery: sum by(namespace, model_name) (vllm:num_requests_running)

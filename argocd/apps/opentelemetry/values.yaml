@@ -2,3 +2,8 @@ opentelemetry-operator:
   admissionWebhooks:
     certManager:
       enabled: true
+  manager:
+    serviceMonitor:
+      enabled: true
+    prometheusRule:
+      enabled: true

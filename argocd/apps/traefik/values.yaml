@@ -70,4 +70,11 @@ traefik:
       enabled: true
   metrics:
     prometheus:
+      serviceMonitor:
+        enabled: true
+        namespace: prometheus
+        namespaceSelector:
+          matchNames:
+          - traefik
+    prometheusRule:
       enabled: true

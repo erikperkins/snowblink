@@ -9,3 +9,6 @@ tenant:
         name: pool-0
     certificate:
       requestAutoCert: false
+    metrics:
+      enabled: true
+    prometheusOperator: true

@@ -50,3 +50,5 @@ jupyterhub:
         api_token: apitoken
     annotations:
       instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
+    networkPolicy:
+      interNamespaceAccessLabels: accept

@@ -19,3 +19,7 @@ milvus:
   etcd:
     persistence:
       size: 1Gi
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
