@@ -1,0 +1,13 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  namespace: dask
+  name: dask
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: dask
+subjects:
+  - kind: ServiceAccount
+    namespace: jupyterhub
+    name: singleuser
