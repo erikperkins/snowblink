@@ -1,0 +1,10 @@
+apiVersion: v2
+name: seldon
+version: 0.1.0
+appVersion: "0.0.1"
+description: seldon
+type: application
+dependencies:
+  - name: seldon-core-v2-crds
+    version: 2.10.1
+    repository: https://seldonio.github.io/helm-charts/
