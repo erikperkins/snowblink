@@ -1,0 +1,38 @@
+apiVersion: kafka.strimzi.io/v1beta2
+kind: KafkaNodePool
+metadata:
+  name: strimzi
+  namespace: strimzi
+  labels:
+    strimzi.io/cluster: strimzi
+spec:
+  resources:
+    requests:
+      cpu: '100m'
+      memory: '512Mi'
+    limits:
+      memory: '512Mi'
+  jvmOptions:
+    -Xms: 256m
+    -Xmx: 256m
+    -XX:
+      MinRAMPercentage: "50"
+      MaxRAMPercentage: "75" 
+  replicas: 3
+  roles:
+    - broker
+    - controller
+  template:
+    pod:
+      tmpDirSizeLimit: 1Gi
+  storage:
+    type: jbod
+    volumes:
+      - id: 0
+        type: ephemeral
+        sizeLimit: 500Mi
+        kraftMetadata: shared
+      - id: 1
+        type: persistent-claim
+        size: 1Gi
+        deleteClaim: false
