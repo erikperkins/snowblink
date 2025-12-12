@@ -1,0 +1,47 @@
+apiVersion: mlops.seldon.io/v1alpha1
+kind: SeldonRuntime
+metadata:
+  name: seldon
+spec:
+  seldonConfig: default
+  overrides:
+  - name: seldon-scheduler
+    podSpec:
+      containers:
+      - name: scheduler
+        resources:
+          limits:
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 512Mi
+  - name: seldon-dataflow-engine
+    podSpec:
+      containers:
+      - name: dataflow-engine
+        resources:
+          limits:
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 512Mi
+  - name: seldon-modelgateway
+    podSpec:
+      containers:
+      - name: modelgateway
+        resources:
+          limits:
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 512Mi
+  - name: seldon-pipelinegateway
+    podSpec:
+      containers:
+      - name: pipelinegateway
+        resources:
+          limits:
+            memory: 512Mi
+          requests:
+            cpu: 100m
+            memory: 512Mi

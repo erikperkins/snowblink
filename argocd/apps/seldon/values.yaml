@@ -1,0 +1,15 @@
+seldon-core-v2-setup:
+  kafka:
+    bootstrap: strimzi-kafka-bootstrap.strimzi.svc.cluster.local:9092
+  opentelemetry:
+    endpoint: simplest-collector.opentelemetry.svc.cluster.local:4317
+    protocol: grpc
+    disable: false
+  envoy:
+    service:
+      type: ClusterIP
+  scheduler:
+    service:
+      type: ClusterIP
+  services:
+    defaultServiceType: ClusterIP
