@@ -1,0 +1,81 @@
+apiVersion: ray.io/v1
+kind: RayCluster
+metadata:
+  name: kuberay
+spec:
+  rayVersion: "2.52.1-py312-cpu"
+  enableInTreeAutoscaling: true
+  autoscalerOptions:
+    upscalingMode: Conservative
+    idleTimeoutSeconds: 30
+    resources:
+      limits:
+        cpu: 100m
+        memory: 256Mi
+      requests:
+        cpu: 100m
+        memory: 256Mi
+  headGroupSpec:
+    headService: # NOTE: https://github.com/ray-project/kuberay/issues/1946#issuecomment-1967309959
+      spec:
+        ports:
+        - appProtocol: grpc
+          name: client
+          port: 10001
+          targetPort: 10001
+          protocol: TCP
+        - appProtocol: http
+          name: dashboard
+          port: 8265
+          targetPort: 8265
+          protocol: TCP
+        - appProtocol: tcp
+          name: gcs
+          port: 6379
+          targetPort: 6379
+          protocol: TCP
+        - appProtocol: http
+          name: serve
+          port: 8000
+          protocol: TCP
+    rayStartParams:
+      dashboard-host: "0.0.0.0"
+      num-cpus: "0"
+      dashboard-port: "8265"
+    template:
+      spec:
+        containers:
+        - name: head
+          image: &image "rayproject/ray:2.52.1-py312-cpu"
+          resources:
+            limits:
+              cpu: 2
+              memory: 2Gi
+            requests:
+              cpu: 2
+              memory: 2Gi
+          ports:
+          - name: metrics
+            containerPort: 8080
+            protocol: TCP
+  workerGroupSpecs:
+  - groupName: small
+    replicas: 0
+    minReplicas: 0
+    maxReplicas: 4
+    numOfHosts: 1
+    rayStartParams: {}
+    template:
+      spec:
+        containers:
+        - name: worker
+          image: *image
+          resources:
+            limits:
+              cpu: 100m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+
+    

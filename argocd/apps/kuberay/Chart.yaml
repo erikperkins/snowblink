@@ -1,0 +1,11 @@
+apiVersion: v2
+name: kuberay
+version: 0.1.0
+appVersion: "0.0.1"
+description: kuberay
+type: application
+dependencies:
+- name: kuberay-operator
+  version: 1.5.1
+  repository: https://ray-project.github.io/kuberay-helm
+

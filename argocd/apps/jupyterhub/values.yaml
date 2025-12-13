@@ -8,9 +8,9 @@ jupyterhub:
       description: "Python 3.13.7 Notebook"
       default: true
     - display_name: "Pytorch"
-      description: "Pytorch / CUDA 12 / Python 3.13.7 Notebook"
+      description: "Pytorch / CUDA 12 / Python 3.12.9 Notebook"
       kubespawner_override:
-        image: quay.io/jupyter/pytorch-notebook:cuda12-python-3.13.7
+        image: quay.io/jupyter/pytorch-notebook:cuda12-python-3.12.9
     - display_name: "PySpark"
       description: "PySpark 4.0.0 / Python 3.13.5 Notebook"
       kubespawner_override:

@@ -45,6 +45,7 @@ traefik:
       enabled: false
     kubernetesGateway:
       enabled: true
+      experimentalChannel: false
   gateway:
     annotations:
       cert-manager.io/cluster-issuer: letsencrypt-staging
