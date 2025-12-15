@@ -6,7 +6,7 @@ kube-prometheus-stack:
       enabled: false
   prometheus:
     prometheusSpec:
-      retention: 1h
+      retention: 15m
       enableAdminAPI: true
       podMonitorSelectorNilUsesHelmValues: false
       serviceMonitorSelectorNilUsesHelmValues: false
@@ -16,7 +16,7 @@ kube-prometheus-stack:
         metrics_path: /metrics
         static_configs:
         - targets:
-          - simplest-collector.opentelemetry.svc.cluster.local:8889
+          - opentelemetry-collector.opentelemetry.svc.cluster.local:8889
     serviceMonitor:
       selfMonitor: false
     additionalServiceMonitors:
@@ -62,7 +62,7 @@ kube-prometheus-stack:
       - name: jaeger
         type: jaeger
         uid: EbPG8fYoz
-        url: http://simplest-query.jaeger.svc.cluster.local:16686
+        url: http://jaeger-query.jaeger.svc.cluster.local:16686
         access: proxy
 prometheus-adapter:
   loglevel: 1

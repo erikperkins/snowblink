@@ -1,7 +1,7 @@
 apiVersion: opentelemetry.io/v1beta1
 kind: OpenTelemetryCollector
 metadata:
-  name: simplest
+  name: opentelemetry
 spec:
   mode: daemonset
   config:
@@ -39,7 +39,7 @@ spec:
           - 'IsMatch(body, "/metrics")'
     exporters:
       otlp/jaeger:
-        endpoint: simplest-collector.jaeger.svc.cluster.local:4317
+        endpoint: jaeger-collector.jaeger.svc.cluster.local:4317
         tls:
           insecure: true
       otlphttp:

@@ -1,7 +1,10 @@
 apiVersion: jaegertracing.io/v1
 kind: Jaeger
 metadata:
-  name: simplest
+  name: jaeger
 spec:
   ingress:
     enabled: false
+  storage:
+    options:
+      max_traces: 10000

@@ -45,7 +45,7 @@ spec:
         - name: MILVUS
           value: http://milvus.milvus.svc.cluster.local:19530
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
-          value: http://simplest-collector.opentelemetry.svc.cluster.local:4318
+          value: http://opentelemetry-collector.opentelemetry.svc.cluster.local:4318
         - name: OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED
           value: "true"
         ports:

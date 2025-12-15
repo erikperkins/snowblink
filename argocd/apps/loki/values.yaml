@@ -129,7 +129,7 @@ loki:
     enabled: true
   resultsCache:
     enabled: true
-    defaultValidity: 1h
+    defaultValidity: 15m
     replicas: 1
     allocatedMemory: 256 # MB
     connectionLimit: 4096
