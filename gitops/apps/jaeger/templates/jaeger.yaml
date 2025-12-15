@@ -6,5 +6,16 @@ spec:
   ingress:
     enabled: false
   storage:
+    type: badger
     options:
-      max_traces: 10000
+      badger:
+        ephemeral: false
+        directory-key: "/badger/key"
+        directory-value: "/badger/data"
+        span-store-ttl: 1h
+  volumeMounts:
+  - name: data
+    mountPath: /badger
+  volumes:
+  - name: data
+    emptyDir: {}
