@@ -12,7 +12,7 @@ Create infrastructure
 cd terraform/environments/dev
 terraform init
 terraform apply
-minikube profile rag
+minikube profile glint
 ```
 
 ### ArgoCD

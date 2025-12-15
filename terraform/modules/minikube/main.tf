@@ -1,13 +1,14 @@
-resource "minikube_cluster" "rag" {
+resource "minikube_cluster" "glint" {
   driver = "docker"
-  cluster_name = "rag"
+  cluster_name = "glint"
   static_ip = "192.168.69.2"
   nodes = 1
-  cpus = 12
+  cpus = 16
   gpus = "nvidia"
-  memory = "24g"
+  memory = "28g"
   keep_context = false
   delete_on_failure = true
+  wait = ["all"]
   addons = [
     "dashboard",
     "default-storageclass",
@@ -18,20 +19,17 @@ resource "minikube_cluster" "rag" {
   ]
 
   provisioner local-exec {
-    command = <<-EOF
-    expect << DOC
-    spawn minikube --profile ${self.cluster_name} addons configure metallb
-    expect "Enter Load Balancer Start IP:" { send "${replace(self.static_ip, "/\\.2$/", ".32")}\r" }
-    expect "Enter Load Balancer End IP:" { send "${replace(self.static_ip, "/\\.2$/", ".64")}\r" }
-    expect eof
-    DOC
-    EOF
+    command = "minikube profile ${self.cluster_name}"
+  }
+
+  provisioner local-exec {
+    command = "/configure.sh"
   }
 }
 
 
 resource "kubernetes_namespace" "secrets" {
-  depends_on = [minikube_cluster.rag]
+  depends_on = [minikube_cluster.glint]
 
   metadata {
     name = "secrets"

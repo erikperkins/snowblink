@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  namespace: argocd
+  name: kuberay
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:erikperkins/glint
+    path: gitops/apps/kuberay
+    targetRevision: HEAD
+    helm:
+      skipCrds: false
+      parameters:
+      - name: kuberay-apiserver.security
+        value: null
+      valueFiles:
+      - values.yaml
+  destination:
+    namespace: kuberay
+    name: in-cluster
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: true
+    syncOptions:
+    - CreateNamespace=true
+    - ApplyOutOfSyncOnly=true
+    - ServerSideApply=true
