@@ -13,6 +13,10 @@ resource "helm_release" "argocd" {
       value = false
     },
     {
+      name = "global.image.tag"
+      value = "v3.3.0-rc1"
+    },
+    {
       name = "global.domain"
       value = "argocd.k8s.local"
     },

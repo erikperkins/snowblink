@@ -16,6 +16,8 @@ tenant:
     buckets:
     - name: mlflow
       objectLock: false
+    - name: kserve
+      objectLock: false
     - name: loki-chunks
       objectLock: false
     - name: loki-ruler
