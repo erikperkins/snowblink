@@ -2,19 +2,24 @@ jupyterhub:
   singleuser:
     image:
       name: quay.io/jupyter/scipy-notebook
-      tag: python-3.13.7
+      tag: python-3.13.11
     profileList:
     - display_name: "Basic"
-      description: "Python 3.13.7 Notebook"
+      description: "Python 3.13.11 Notebook"
       default: true
+    - display_name: "Dask"
+      description: "Dask / Python 3.13.11 Notebook"
+      kubespawner_override:
+        image: erikperkins/dask-notebook:python-3.13.11
+        imagePullPolicy: Always
+    - display_name: "PySpark"
+      description: "PySpark 4.0.0 / Python 3.13.5 Notebook"
+      kubespawner_override:
+        image: erikperkins/pyspark-notebook:spark-4.0.0
     - display_name: "Pytorch"
       description: "Pytorch / CUDA 12 / Python 3.12.9 Notebook"
       kubespawner_override:
         image: quay.io/jupyter/pytorch-notebook:cuda12-python-3.12.9
-    - display_name: "PySpark"
-      description: "PySpark 4.0.0 / Python 3.13.5 Notebook"
-      kubespawner_override:
-        image: erikperkins/pyspark-notebook:556df75
     serviceAccountName: singleuser
     networkPolicy:
       enabled: false
@@ -23,11 +28,30 @@ jupyterhub:
       GRANT_SUDO: "yes"
     cmd: null
     uid: 0
+    lifecycleHooks:
+      postStart:
+        exec:
+          command:
+            - /usr/bin/su
+            - "-"
+            - jovyan
+            - "-c"
+            - /opt/conda/bin/pip install jupyterlab-execute-time
     extraFiles:
       ipython_kernel_config:
         mountPath: /home/jovyan/.ipython/profile_default/ipython_kernel_config.py
         stringData: |
           c.InteractiveShellApp.extensions.append('sparkmonitor.kernelextension')
+      jupyter-server-config:
+        mountPath: /etc/jupyter/jupyter_server_config.py
+        stringData: |
+          c.ServerProxy.host_allowlist = lambda app, host: host.endswith("dask")
+      dask-dashboard-config:
+        mountPath: /home/jovyan/.config/dask/distributed.yaml
+        stringData: |
+          distributed:
+            dashboard:
+              link: "https://jupyterhub.k8s.local/user/{JUPYTERHUB_USER}/proxy/{host}:{port}/status"
   ingress:
     enabled: false
   proxy:

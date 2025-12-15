@@ -1,1 +1,11 @@
-dask-kubernetes-operator: {}
+dask-kubernetes-operator:
+  metrics:
+    scheduler:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    worker:
+      enabled: true
+      podMonitor:
+        enabled: true
+  

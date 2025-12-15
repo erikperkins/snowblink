@@ -2,11 +2,12 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: singleuser
+  namespace: jupyterhub
 subjects:
   - kind: ServiceAccount
     namespace: jupyterhub
     name: singleuser
 roleRef:
-  kind: ClusterRole
+  kind: Role
   name: spark
   apiGroup: rbac.authorization.k8s.io
