@@ -1,7 +1,7 @@
 resource "helm_release" "argocd" {
   repository = "https://argoproj.github.io/argo-helm"
   chart = "argo-cd"
-  version = "9.1.4"
+  version = "9.1.7"
   name = "argocd"
   namespace = "argocd"
   create_namespace = true
@@ -21,7 +21,7 @@ resource "helm_release" "argocd" {
       value = "argocd.k8s.local"
     },
     {
-      name = "certificate.enabled"
+      name = "server.certificate.enabled"
       value = false
     },
     {

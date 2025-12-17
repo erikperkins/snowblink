@@ -1,34 +1,26 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: chat
+  name: api
   labels:
-    app: chat
+    app: api
 spec:
   replicas: 1
   revisionHistoryLimit: 0
   selector:
     matchLabels:
-      app: chat
+      app: api
   template:
     metadata:
       labels:
-        app: chat
+        app: api
       annotations:
         instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
     spec:
       containers:
-      - name: chat
-        image: erikperkins/chat:026aa6e
+      - name: api
+        image: erikperkins/api:db08d22
         imagePullPolicy: IfNotPresent
-        command:
-          - streamlit
-          - run
-          - home.py
-          - "--server.port=8501"
-          - "--server.address=0.0.0.0"
-          - "--server.fileWatcherType=none"
-          - "--logger.level=info"
         env:
         - name: LLM_API_BASE
           value: http://vllm-llama-engine-service.vllm.svc.cluster.local/v1
@@ -46,26 +38,26 @@ spec:
           value: http://milvus.milvus.svc.cluster.local:19530
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
           value: http://opentelemetry-collector.opentelemetry.svc.cluster.local:4318
-        - name: OTEL_PYTHON_LOGGING_AUTO_INSTRUMENTATION_ENABLED
+        - name: USE_OTEL_LITELLM_REQUEST_SPAN
           value: "true"
         ports:
-        - containerPort: 8501
+        - containerPort: 8000
         livenessProbe:
           httpGet:
-            path: /_stcore/health
-            port: 8501
+            path: /health
+            port: 8000
             scheme: HTTP
           timeoutSeconds: 1
         readinessProbe:
           httpGet:
-            path: /_stcore/health
-            port: 8501
+            path: /health
+            port: 8000
             scheme: HTTP
           timeoutSeconds: 1
         resources:
           limits:
             cpu: "1"
-            memory: 1Gi
+            memory: 512Gi
           requests:
             cpu: 100m
-            memory: 512Mi
+            memory: 256Mi
