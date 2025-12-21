@@ -74,8 +74,8 @@ resource "kubernetes_secret" "mlflow" {
   }
 
   data = {
-    CONSOLE_ACCESS_KEY =  yamldecode(file("../../secrets.yaml")).minio.mlflow.CONSOLE_ACCESS_KEY
-    CONSOLE_SECRET_KEY =  yamldecode(file("../../secrets.yaml")).minio.mlflow.CONSOLE_SECRET_KEY
+    CONSOLE_ACCESS_KEY = yamldecode(file("../../secrets.yaml")).minio.mlflow.CONSOLE_ACCESS_KEY
+    CONSOLE_SECRET_KEY = yamldecode(file("../../secrets.yaml")).minio.mlflow.CONSOLE_SECRET_KEY
   }
 
   immutable = true
@@ -97,8 +97,30 @@ resource "kubernetes_secret" "loki" {
   }
 
   data = {
-    CONSOLE_ACCESS_KEY =  yamldecode(file("../../secrets.yaml")).minio.loki.CONSOLE_ACCESS_KEY
-    CONSOLE_SECRET_KEY =  yamldecode(file("../../secrets.yaml")).minio.loki.CONSOLE_SECRET_KEY
+    CONSOLE_ACCESS_KEY = yamldecode(file("../../secrets.yaml")).minio.loki.CONSOLE_ACCESS_KEY
+    CONSOLE_SECRET_KEY = yamldecode(file("../../secrets.yaml")).minio.loki.CONSOLE_SECRET_KEY
+  }
+
+  immutable = true
+}
+
+
+resource "kubernetes_secret" "airflow-ssh-secret" {
+  depends_on = [kubernetes_namespace.secrets]
+
+  metadata {
+    name = "airflow-ssh-secret"
+    namespace = "secrets"
+    annotations = {
+      "reflector.v1.k8s.emberstack.com/reflection-allowed" = "true"
+      "reflector.v1.k8s.emberstack.com/reflection-auto-enabled" = "true"
+      "reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces" = "airflow"
+      "reflector.v1.k8s.emberstack.com/reflection-auto-namespaces" = "airflow"
+    }
+  }
+
+  data = {
+    gitSshKey = file("~/.ssh/id_ed25519")
   }
 
   immutable = true
