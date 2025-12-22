@@ -4,3 +4,4 @@
 /**/*.tfstate.backup
 /**/.terraform.lock.hcl
 secrets.yaml
+/**/__pycache__/
