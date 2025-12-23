@@ -21,7 +21,9 @@ RUN uv add \
     lz4==4.4.5 \
     msgpack==1.1.2 \
     toolz==1.1.0 \
-    tornado==6.5.2 \
+    cytoolz==1.1.0 \
+    tornado==6.5.4 \
+    numpy==2.3.5 \
     scikit-learn==1.8.0
 
 RUN --mount=type=cache,target=/root/.cache/uv \
