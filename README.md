@@ -50,3 +50,9 @@ curl http://localhost:12345/v2/_catalog
 ```bash
 kubectl patch pvc mypvc -p '{"metadata":{"finalizers":null}}'
 ```
+
+### Prefect
+To deploy `prefect` jobs, do
+```bash
+uv run prefect deploy
+```
