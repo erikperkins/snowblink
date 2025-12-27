@@ -1,0 +1,15 @@
+kserve-llmisvc-crd: {}
+kserve-llmisvc-resources:
+  kserve:
+    llmisvc:
+      controller:
+        metricsBindAddress: "0.0.0.0"
+lws:
+  enableCertManager: true
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 100m
+      memory: 256Mi

@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  namespace: argocd
+  name: llmisvc
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: glint
+  sources:
+    - repoURL: git@github.com:erikperkins/glint
+      path: argocd/llmisvc
+      targetRevision: HEAD
+      helm:
+        valueFiles:
+          - values.yaml
+    - repoURL: https://github.com/kubernetes-sigs/gateway-api-inference-extension
+      path: config/crd/bases
+      targetRevision: v1.2.1
+    - repoURL: oci://registry.k8s.io/lws/charts/lws
+      chart: lws
+      targetRevision: 0.7.0
+  destination:
+    namespace: llmisvc
+    name: in-cluster
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - ServerSideApply=true
