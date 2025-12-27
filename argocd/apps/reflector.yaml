@@ -10,12 +10,9 @@ metadata:
 spec:
   project: glint
   source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/reflector
-    targetRevision: HEAD
-    helm:
-      valueFiles:
-      - values.yaml
+    repoURL: https://emberstack.github.io/helm-charts
+    chart: reflector
+    targetRevision: 9.1.41
   destination:
     namespace: reflector
     name: in-cluster
