@@ -1,0 +1,23 @@
+crds:
+  keep: false
+global:
+  image:
+    tag: v3.3.0-rc1
+  domain: argocd.k8s.local
+server:
+  certificate:
+    enabled: false
+  ingress:
+    enabled: false
+  extraArgs:
+  - "--insecure"
+configs:
+  cm:
+    "exec.enabled": true
+    "statusbadge.enabled": true
+  repositories:
+    glint:
+      name: glint
+      type: git
+      url: git@github.com:erikperkins/glint
+      project: glint

@@ -103,25 +103,3 @@ resource "kubernetes_secret" "loki" {
 
   immutable = true
 }
-
-
-resource "kubernetes_secret" "airflow-ssh-secret" {
-  depends_on = [kubernetes_namespace.secrets]
-
-  metadata {
-    name = "airflow-ssh-secret"
-    namespace = "secrets"
-    annotations = {
-      "reflector.v1.k8s.emberstack.com/reflection-allowed" = "true"
-      "reflector.v1.k8s.emberstack.com/reflection-auto-enabled" = "true"
-      "reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces" = "airflow"
-      "reflector.v1.k8s.emberstack.com/reflection-auto-namespaces" = "airflow"
-    }
-  }
-
-  data = {
-    gitSshKey = file("~/.ssh/id_ed25519")
-  }
-
-  immutable = true
-}

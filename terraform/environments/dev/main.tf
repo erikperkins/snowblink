@@ -4,10 +4,10 @@ module "minikube" {
 
 module "argocd" {
   depends_on = [module.minikube]
-  source = "../../modules/argocd"
+  source     = "../../modules/argocd"
 }
 
-module "cert-manager" {
-  depends_on = [module.minikube]
-  source = "../../modules/cert-manager"
-}
+# module "cert-manager" {
+#   depends_on = [module.minikube]
+#   source = "../../modules/cert-manager"
+# }
