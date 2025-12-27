@@ -8,7 +8,7 @@ metadata:
   annotations:
     argocd.argoproj.io/sync-wave: "2"
 spec:
-  project: default
+  project: glint
   source:
     repoURL: git@github.com:erikperkins/glint
     path: argocd/chat

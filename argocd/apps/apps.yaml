@@ -6,7 +6,7 @@ metadata:
   finalizers:
   - resources-finalizer.argocd.argoproj.io
 spec:
-  project: default
+  project: glint
   source:
     repoURL: git@github.com:erikperkins/glint
     path: argocd/apps
