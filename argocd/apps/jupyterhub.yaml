@@ -11,7 +11,7 @@ spec:
   project: default
   source:
     repoURL: git@github.com:erikperkins/glint
-    path: gitops/apps/jupyterhub
+    path: argocd/jupyterhub
     targetRevision: HEAD
     helm:
       valueFiles:

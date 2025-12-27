@@ -2,7 +2,7 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   namespace: argocd
-  name: prefect
+  name: milvus
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
@@ -11,13 +11,13 @@ spec:
   project: default
   source:
     repoURL: git@github.com:erikperkins/glint
-    path: gitops/apps/prefect
+    path: argocd/milvus
     targetRevision: HEAD
     helm:
       valueFiles:
       - values.yaml
   destination:
-    namespace: prefect
+    namespace: milvus
     name: in-cluster
   syncPolicy:
     automated:
@@ -27,4 +27,3 @@ spec:
     syncOptions:
     - CreateNamespace=true
     - ApplyOutOfSyncOnly=true
-    - ServerSideApply=true

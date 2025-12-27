@@ -1,0 +1,43 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  namespace: argocd
+  name: argocd
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://argoproj.github.io/argo-helm
+    targetRevision: 9.1.7
+    chart: argo-cd
+    helm:
+      valuesObject:
+        crds:
+          keep: false
+        global:
+          image:
+            tag: v3.3.0-rc1
+          domain: argocd.k8s.local
+        server:
+          certificate:
+            enabled: false
+          ingress:
+            enabled: false
+          extraArgs:
+          - "--insecure"
+        configs:
+          cm:
+            "exec.enabled": true
+  destination:
+    namespace: argocd
+    name: in-cluster
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: true
+    syncOptions:
+    - CreateNamespace=true
+    - ApplyOutOfSyncOnly=true
+    - ServerSideApply=true

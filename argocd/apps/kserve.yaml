@@ -2,17 +2,22 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   namespace: argocd
-  name: apps
+  name: kserve
   finalizers:
-  - resources-finalizer.argocd.argoproj.io
+    - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   project: default
   source:
     repoURL: git@github.com:erikperkins/glint
-    path: gitops/argocd/apps
+    path: argocd/kserve
     targetRevision: HEAD
+    helm:
+      valueFiles:
+        - values.yaml
   destination:
-    namespace: argocd
+    namespace: kserve
     name: in-cluster
   syncPolicy:
     automated:
@@ -20,5 +25,6 @@ spec:
       selfHeal: true
       prune: true
     syncOptions:
-    - CreateNamespace=true
-    - ApplyOutOfSyncOnly=true
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - ServerSideApply=true

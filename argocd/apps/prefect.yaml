@@ -2,7 +2,7 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   namespace: argocd
-  name: tansu
+  name: prefect
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
@@ -11,13 +11,13 @@ spec:
   project: default
   source:
     repoURL: git@github.com:erikperkins/glint
-    path: gitops/apps/tansu
+    path: argocd/prefect
     targetRevision: HEAD
     helm:
       valueFiles:
       - values.yaml
   destination:
-    namespace: tansu
+    namespace: prefect
     name: in-cluster
   syncPolicy:
     automated:
@@ -27,3 +27,4 @@ spec:
     syncOptions:
     - CreateNamespace=true
     - ApplyOutOfSyncOnly=true
+    - ServerSideApply=true

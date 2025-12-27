@@ -2,22 +2,22 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   namespace: argocd
-  name: minio
+  name: dask
   finalizers:
     - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "2"
 spec:
   project: default
   source:
     repoURL: git@github.com:erikperkins/glint
-    path: gitops/apps/minio
+    path: argocd/dask
     targetRevision: HEAD
     helm:
       valueFiles:
         - values.yaml
   destination:
-    namespace: minio
+    namespace: dask
     name: in-cluster
   syncPolicy:
     automated:

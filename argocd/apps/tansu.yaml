@@ -2,7 +2,7 @@ apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
   namespace: argocd
-  name: mlflow
+  name: tansu
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
@@ -11,13 +11,13 @@ spec:
   project: default
   source:
     repoURL: git@github.com:erikperkins/glint
-    path: gitops/apps/mlflow
+    path: argocd/tansu
     targetRevision: HEAD
     helm:
       valueFiles:
       - values.yaml
   destination:
-    namespace: mlflow
+    namespace: tansu
     name: in-cluster
   syncPolicy:
     automated:
