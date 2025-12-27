@@ -80,8 +80,6 @@ jupyterhub:
         ask_email_on_signup: false
       JupyterHub:
         authenticator_class: native
-      ConfigurableHTTPProxy:
-        api_token: apitoken
     annotations:
       instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
     networkPolicy:
