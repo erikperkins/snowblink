@@ -14,8 +14,8 @@ loki:
         s3: null
         endpoint: http://minio.minio.svc.cluster.local
         region: null
-        accessKeyId: minio
-        secretAccessKey: minio123
+        accessKeyId: "${CONSOLE_ACCESS_KEY}"
+        secretAccessKey: "${CONSOLE_SECRET_KEY}"
         s3ForcePathStyle: true
         insecure: true
     schemaConfig:
@@ -40,6 +40,11 @@ loki:
     enabled: false
   singleBinary:
     replicas: 1
+    extraArgs:
+    - -config.expand-env=true
+    extraEnvFrom:
+    - secretRef:
+        name: loki
   write:
     replicas: 0
     persistence:

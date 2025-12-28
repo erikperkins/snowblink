@@ -8,12 +8,8 @@ prefect-server:
     uiConfig:
       prefectUiApiUrl: "https://prefect.k8s.local/api"
   secret: 
-    create: true
-    username: prefect
-    password: prefect
-    host: prefect-rw.postgresql.svc.cluster.local
-    port: 5432
-    database: prefect
+    create: false
+    name: prefect
   postgresql:
     enabled: false
 prefect-worker:

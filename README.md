@@ -4,8 +4,12 @@
 sudo apt install expect
 sudo snap install kubectl --classic
 sudo snap install helm --classic
-sudo snap install gnutls
+sudo snap install aws-cli --classic
 uv sync
+```
+Configure `aws` with credentials for the `terraform` user
+```bash
+aws configure --profile terraform
 ```
 
 #### Local development environment

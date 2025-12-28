@@ -7,3 +7,8 @@ provider "helm" {
     config_path = "~/.kube/config"
   }
 }
+
+provider "aws" {
+  profile = "terraform"
+  region  = "us-east-1"
+}

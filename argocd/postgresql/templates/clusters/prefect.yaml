@@ -15,12 +15,12 @@ spec:
       ensure: present
       inherit: true
       passwordSecret:
-        name: prefect-postgresql-credentials
+        name: prefect
   bootstrap:
     initdb:
       database: prefect
       owner: prefect
       secret: 
-        name: prefect-postgresql-credentials
+        name: prefect
   monitoring:
     enablePodMonitor: true

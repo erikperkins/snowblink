@@ -12,7 +12,7 @@ spec:
     path: argocd/apps
     targetRevision: HEAD
     directory:
-      exclude: "tansu.yaml"
+      exclude: "{openbao.yaml}"
   destination:
     namespace: argocd
     name: in-cluster

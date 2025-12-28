@@ -1,0 +1,23 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mlflow
+spec:
+  refreshInterval: 24h
+  dataFrom:
+  - extract:
+      key: glint/mlflow/postgresql
+  secretStoreRef:
+    name: secrets
+    kind: ClusterSecretStore
+  target:
+    name: mlflow-postgresql
+    creationPolicy: Owner
+    template:
+      type: kubernetes.io/basic-auth
+      metadata:
+        annotations:
+          reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+          reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+          reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "mlflow"
+          relfector.v1.k8s.emberstack.com/reflection-auto-namespaces: "mlflow"

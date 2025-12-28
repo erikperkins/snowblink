@@ -53,7 +53,10 @@ kube-prometheus-stack:
     serviceMonitor:
       selfMonitor: false
   grafana:
-    adminPassword: "tangerine.dinosaur"
+    admin:
+      existingSecret: grafana
+      userKey: username
+      passwordKey: password
     additionalDataSources:
       - name: loki
         type: loki

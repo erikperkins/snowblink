@@ -31,3 +31,13 @@ spec:
     managedNamespaceMetadata:
       labels:
         hub.jupyter.org/network-access-hub: "true"
+  ignoreDifferences:
+  - group: external-secrets.io  
+    kind: ExternalSecret
+    jqPathExpressions:
+    - .spec.data[].remoteRef.conversionStrategy
+    - .spec.data[].remoteRef.decodingStrategy
+    - .spec.data[].remoteRef.metadataPolicy
+    - .spec.dataFrom[].extract.conversionStrategy
+    - .spec.dataFrom[].extract.decodingStrategy
+    - .spec.dataFrom[].extract.metadataPolicy

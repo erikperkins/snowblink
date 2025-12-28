@@ -15,12 +15,12 @@ spec:
       ensure: present
       inherit: true
       passwordSecret:
-        name: mlflow-postgresql-credentials
+        name: mlflow-postgresql
   bootstrap:
     initdb:
       database: mlflow
       owner: mlflow
       secret: 
-        name: mlflow-postgresql-credentials
+        name: mlflow-postgresql
   monitoring:
     enablePodMonitor: true
