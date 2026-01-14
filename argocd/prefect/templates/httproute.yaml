@@ -11,6 +11,7 @@ spec:
       kind: Gateway
   hostnames:
     - "prefect.k8s.local"
+    - "prefect.snowb.link"
   rules:
     - matches:
         - path:

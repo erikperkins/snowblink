@@ -12,6 +12,7 @@ spec:
     kind: Gateway
   hostnames:
   - "prometheus.k8s.local"
+  - "prometheus.snowb.link"
   rules:
   - matches:
     - path:

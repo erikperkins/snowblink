@@ -10,6 +10,7 @@ spec:
     sectionName: websecure
   hostnames:
   - "jupyterhub.k8s.local"
+  - "jupyterhub.snowb.link"
   rules:
   - matches:
     - path:

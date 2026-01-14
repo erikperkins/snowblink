@@ -12,6 +12,7 @@ spec:
     kind: Gateway
   hostnames:
   - "grafana.k8s.local"
+  - "grafana.snowb.link"
   rules:
   - matches:
     - path:

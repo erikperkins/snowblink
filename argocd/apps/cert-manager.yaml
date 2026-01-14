@@ -10,12 +10,30 @@ metadata:
 spec:
   project: glint
   source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/cert-manager
-    targetRevision: HEAD
+    repoURL: https://charts.jetstack.io
+    chart: cert-manager
+    targetRevision: v1.19.1
     helm:
-      valueFiles:
-      - values.yaml
+      valuesObject:
+        crds:
+          enabled: true
+          keep: false
+        config:
+          apiVersion: controller.config.cert-manager.io/v1alpha1
+          kind: ControllerConfiguration
+          enableGatewayAPI: true
+        prometheus:
+          enabled: false
+          servicemonitor:
+            enabled: false
+        extraObjects:
+        - |
+          apiVersion: cert-manager.io/v1
+          kind: ClusterIssuer
+          metadata:
+            name: letsencrypt-staging
+          spec:
+            selfSigned: {}
   destination:
     namespace: cert-manager
     name: in-cluster
@@ -27,3 +45,4 @@ spec:
     syncOptions:
     - CreateNamespace=true
     - ApplyOutOfSyncOnly=true
+    - ServerSideApply=true

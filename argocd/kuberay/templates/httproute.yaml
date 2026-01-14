@@ -11,6 +11,7 @@ spec:
     kind: Gateway
   hostnames:
   - "ray.k8s.local"
+  - "ray.snowb.link"
   rules:
   - matches:
     - path:

@@ -10,12 +10,66 @@ metadata:
 spec:
   project: glint
   source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/milvus
-    targetRevision: HEAD
+    repoURL: https://zilliztech.github.io/milvus-helm
+    chart: milvus
+    targetRevision: 5.0.9
     helm:
-      valueFiles:
-      - values.yaml
+      valuesObject:
+        image:
+          all:
+            tag: v2.6.6
+        pulsarv3:
+          enabled: false
+        woodpecker:
+          enabled: true
+          replicacount: 2
+          persistence:
+            size: 1Gi
+        streaming:
+          enabled: true
+        extraConfigFiles:
+          user.yaml: |2+
+            trace:
+              exporter: otlp
+              sampleFraction: 1
+              otlp:
+                endpoint: http://opentelemetry-collector.opentelemetry.svc.cluster.local:4317
+                method: grpc
+                secure: false
+              initTimeoutSeconds: 10
+        indexNode:
+          enabled: false
+        minio:
+          persistence:
+            size: 1Gi
+        etcd:
+          persistence:
+            size: 1Gi
+        metrics:
+          enabled: true
+          serviceMonitor:
+            enabled: true
+        extraObjects:
+        - apiVersion: gateway.networking.k8s.io/v1
+          kind: HTTPRoute
+          metadata:
+            name: milvus
+          spec:
+            parentRefs:
+            - name: traefik-gateway
+              namespace: traefik
+              sectionName: websecure
+            hostnames:
+            - "milvus.k8s.local"
+            - "milvus.snowb.link"
+            rules:
+            - matches:
+              - path:
+                  type: PathPrefix
+                  value: /
+              backendRefs:
+              - name: milvus
+                port: 9091
   destination:
     namespace: milvus
     name: in-cluster
@@ -27,3 +81,10 @@ spec:
     syncOptions:
     - CreateNamespace=true
     - ApplyOutOfSyncOnly=true
+    - ServerSideApply=true
+  ignoreDifferences:
+  - group: apps
+    kind: StatefulSet
+    jqPathExpressions:
+    - .spec.volumeClaimTemplates[].apiVersion
+    - .spec.volumeClaimTemplates[].kind

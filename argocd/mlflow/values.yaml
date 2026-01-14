@@ -20,7 +20,7 @@ mlflow:
         keyOfSecretAccessKey: CONSOLE_SECRET_KEY
   extraEnvVars:
     MLFLOW_S3_ENDPOINT_URL: http://minio.minio.svc.cluster.local
-    MLFLOW_SERVER_ALLOWED_HOSTS: "mlflow.k8s.local,mlflow.mlflow.svc.cluster.local,10.*"
+    MLFLOW_SERVER_ALLOWED_HOSTS: "mlflow.k8s.local,mlflow.snowb.link,mlflow.mlflow.svc.cluster.local,10.*"
   serviceMonitor:
     enabled: true
     useServicePort: true

@@ -28,6 +28,7 @@ spec:
     - CreateNamespace=true
     - ApplyOutOfSyncOnly=true
     - RespectIgnoreDifferences=true
+    - ServerSideApply=false
   ignoreDifferences:  
   - kind: Secret
     name: hub
