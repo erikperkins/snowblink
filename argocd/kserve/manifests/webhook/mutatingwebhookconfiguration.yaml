@@ -1,0 +1,38 @@
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: mlflow
+  annotations:
+    cert-manager.io/inject-ca-from: kserve/inferenceservice
+webhooks:
+- name: "inferenceservice.kserve.svc"
+  clientConfig:
+    service:
+      name: inferenceservice
+      namespace: kserve
+      path: /inferenceservice/kserve/mutate
+      port: 443
+  rules:
+  - apiGroups:
+    - serving.kserve.io
+    apiVersions:
+    - v1beta1
+    operations:
+    - CREATE
+    - UPDATE
+    resources:
+    - inferenceservices
+    scope: Namespaced
+  admissionReviewVersions:
+  - v1
+  namespaceSelector:
+    matchLabels:
+      kubernetes.io/metadata.name: kserve
+  objectSelector:
+    matchLabels:
+      source: mlflow
+  sideEffects: None
+  failurePolicy: Fail
+  reinvocationPolicy: Never
+  matchPolicy: Equivalent
+  timeoutSeconds: 3

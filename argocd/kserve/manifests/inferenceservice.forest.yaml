@@ -1,0 +1,25 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: forest
+  annotations:  
+    networking.kserve.io/gateway-api: "true"
+  labels:
+    source: mlflow
+spec:
+  predictor:
+    serviceAccountName: storage
+    model:
+      modelFormat:
+        name: mlflow
+      protocolVersion: v2
+      storage:
+        key: minio
+        path: models:/forest@kserve
+      resources:
+        requests:
+          cpu: 100m
+          memory: 512Mi
+        limits:
+          cpu: 500m
+          memory: 1Gi

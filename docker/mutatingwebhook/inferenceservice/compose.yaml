@@ -1,0 +1,9 @@
+services:
+  inferenceservice:
+    image: erikperkins/inferenceservice:latest
+    build:
+      context: .
+      args:
+      - TOKEN=$TOKEN
+    volumes:
+    - ./certs:/opt/app/certs

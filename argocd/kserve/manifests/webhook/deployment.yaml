@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: inferenceservice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: inferenceservice
+  template:
+    metadata:
+      labels:
+        app: inferenceservice
+    spec:
+      containers:
+      - name: inferenceservice
+        image: erikperkins/inferenceservice:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8443
+        volumeMounts:
+        - name: inferenceservice
+          mountPath: /opt/app/certs
+          readOnly: true
+      volumes:
+      - name: inferenceservice
+        secret:
+          secretName: inferenceservice

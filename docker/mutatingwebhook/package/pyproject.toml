@@ -1,0 +1,32 @@
+[build-system]
+requires = ["uv_build>=0.9.28,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "snowblink"
+module-root = "src"
+
+[project]
+name = "snowblink"
+version = "0.0.1"
+authors = [
+  { name = "Erik Perkins", email = "erik.andrew.perkins@gmail.com" }
+]
+description = "Utilities for snowblink"
+readme = "README.md"
+requires-python = ">=3.13"
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: Os Independent",
+]
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+  "pydantic>=2.12.5",
+]
+
+
+[project.urls]
+Homepage = "https://github.com/erikperkins/snowblink"
+Issues = "https://github.com/erikperkins/snowblink/issues"
+

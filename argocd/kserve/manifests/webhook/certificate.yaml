@@ -1,0 +1,16 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: inferenceservice
+spec:
+  dnsNames:
+  - inferenceservice
+  - inferenceservice.kserve
+  - inferenceservice.kserve.svc
+  issuerRef:
+    kind: Issuer
+    name: inferenceservice
+  secretName: inferenceservice
+  subject:
+    organizationalUnits:
+    - inferenceservice

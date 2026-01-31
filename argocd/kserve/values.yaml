@@ -1,11 +1,9 @@
-kserve-crds: {}
 kserve:
-  kserve:
-    controller:
-      deploymentMode: Standard
-      gateway:
-        domain: k8s.local
-        domainTemplate: "{{ .Name }}.{{ .IngressDomain }}"
-        ingressGateway:
-          enableGatewayApi: true
-          kserveGateway: traefik/traefik-gateway
+  controller:
+    deploymentMode: Standard
+    gateway:
+      domain: snowb.link
+      domainTemplate: "{{ .Name }}.{{ .IngressDomain }}"
+      ingressGateway:
+        enableGatewayApi: true
+        kserveGateway: traefik/traefik-gateway
