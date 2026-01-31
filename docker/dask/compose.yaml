@@ -1,0 +1,4 @@
+services:
+  dask:
+    image: erikperkins/dask:python-3.13.11
+    build: .

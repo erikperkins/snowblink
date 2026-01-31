@@ -1,0 +1,4 @@
+services:
+  pyspark:
+    image: erikperkins/pyspark-notebook:spark-4.0.0
+    build: .

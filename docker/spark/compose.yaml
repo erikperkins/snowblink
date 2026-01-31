@@ -1,0 +1,4 @@
+services:
+  spark:
+    image: erikperkins/spark:4.0.0
+    build: .
