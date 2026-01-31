@@ -3,5 +3,12 @@
 /**/*.tfstate
 /**/*.tfstate.backup
 /**/.terraform.lock.hcl
-secrets.yaml
+
 /**/__pycache__/
+
+/**/tls.crt
+/**/tls.key
+
+/**/.ipynb_checkpoints/
+
+/**/.env

@@ -1,21 +1,18 @@
-resource "minikube_cluster" "glint" {
+resource "minikube_cluster" "snowblink" {
   driver = "docker"
-  cluster_name = "glint"
+  cluster_name = "snowblink"
   static_ip = "192.168.69.2"
   nodes = 1
   cpus = 16
   gpus = "nvidia"
-  memory = "28g"
+  memory = "no-limit"
   keep_context = false
   delete_on_failure = true
   wait = ["all"]
   addons = [
-    "dashboard",
     "default-storageclass",
-    "metallb",
-    "metrics-server",
-    "nvidia-device-plugin",
-    "storage-provisioner"
+    "storage-provisioner",
+    "metallb"
   ]
 
   provisioner local-exec {
@@ -23,6 +20,6 @@ resource "minikube_cluster" "glint" {
   }
 
   provisioner local-exec {
-    command = "/configure.sh"
+    command = "./configure.sh"
   }
 }
