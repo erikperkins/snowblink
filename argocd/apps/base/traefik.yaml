@@ -1,0 +1,50 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  namespace: argocd
+  name: traefik
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    application: traefik
+spec:
+  project: snowblink
+  sources:
+  - repoURL: https://traefik.github.io/charts
+    chart: traefik
+    targetRevision: v37.4.0
+    helm:
+      valueFiles:
+      - $snowblink/argocd/traefik/values.yaml
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision: HEAD
+    ref: snowblink
+  destination:
+    namespace: traefik
+    name: in-cluster
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: true
+    syncOptions:
+    - CreateNamespace=true
+    - ApplyOutOfSyncOnly=true
+    - ServerSideApply=true
+  ignoreDifferences:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    jqPathExpressions:
+    - .spec.parentRefs[].group
+    - .spec.parentRefs[].kind
+    - .spec.rules[].backendRefs[].group
+    - .spec.rules[].backendRefs[].kind
+    - .spec.rules[].backendRefs[].weight
+  - group: gateway.networking.k8s.io
+    kind: Gateway
+    jqPathExpressions:
+    - .metadata.annotations."cert-manager.io/cluster-issuer"
+    - .spec.listeners[].hostname
+    - .spec.listeners[].tls.certificateRefs

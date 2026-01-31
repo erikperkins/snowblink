@@ -1,0 +1,5 @@
+kong:
+  enabled: true
+  proxy:
+    http:
+      enabled: true

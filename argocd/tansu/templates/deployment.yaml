@@ -17,39 +17,39 @@ spec:
         app: tansu
     spec:
       containers:
-        - args:
-            - --kafka-cluster-id
-            - tansu_cluster
-            - --kafka-listener-url
-            - tcp://0.0.0.0:9092/
-            - --kafka-advertised-listener-url
-            - tcp://127.0.0.1:9092
-            - --storage-engine
-            - memory://tansu/
-            - --schema-registry
-            - file:///schema
-          env:
-            - name: RUST_BACKTRACE
-              value: "1"
-            - name: RUST_LOG
-              value: info,tansu_broker=info,tansu_storage=info,tansu_schema=info
-          image: ghcr.io/tansu-io/tansu:latest
-          name: tansu
-          ports:
-            - containerPort: 9092
-              protocol: TCP
-            - containerPort: 9100
-              protocol: TCP
-          volumeMounts:
-            - mountPath: /schema
-              name: schema
-            - mountPath: /data
-              name: data
+      - args:
+        - --kafka-cluster-id
+        - tansu_cluster
+        - --kafka-listener-url
+        - tcp://0.0.0.0:9092/
+        - --kafka-advertised-listener-url
+        - tcp://127.0.0.1:9092
+        - --storage-engine
+        - memory://tansu/
+        - --schema-registry
+        - file:///schema
+        env:
+        - name: RUST_BACKTRACE
+          value: "1"
+        - name: RUST_LOG
+          value: info,tansu_broker=info,tansu_storage=info,tansu_schema=info
+        image: ghcr.io/tansu-io/tansu:latest
+        name: tansu
+        ports:
+        - containerPort: 9092
+          protocol: TCP
+        - containerPort: 9100
+          protocol: TCP
+        volumeMounts:
+        - mountPath: /schema
+          name: schema
+        - mountPath: /data
+          name: data
       restartPolicy: Always
       volumes:
-        - name: schema
-          persistentVolumeClaim:
-            claimName: schema
-        - name: data
-          persistentVolumeClaim:
-            claimName: data
+      - name: schema
+        persistentVolumeClaim:
+          claimName: schema
+      - name: data
+        persistentVolumeClaim:
+          claimName: data

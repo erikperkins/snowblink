@@ -1,0 +1,61 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  namespace: argocd
+  name: kubernetes-dashboard
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    application: kubernetes-dashboard
+spec:
+  project: snowblink
+  sources:
+  - repoURL: https://kubernetes.github.io/dashboard
+    chart: kubernetes-dashboard
+    targetRevision: 7.14.0
+    helm:
+      valueFiles:
+      - $snowblink/argocd/kubernetes-dashboard/values.yaml
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision: HEAD
+    ref: snowblink
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/kubernetes-dashboard/manifests
+    targetRevision: HEAD
+  destination:
+    namespace: kubernetes-dashboard
+    name: in-cluster
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: true
+    syncOptions:
+    - CreateNamespace=true
+    - ApplyOutOfSyncOnly=true
+    - ServerSideApply=true
+  ignoreDifferences:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    jqPathExpressions:
+    - .spec.parentRefs[].group
+    - .spec.parentRefs[].kind
+    - .spec.rules[].backendRefs[].group
+    - .spec.rules[].backendRefs[].kind
+    - .spec.rules[].backendRefs[].weight
+  - group: apps
+    kind: Deployment
+    name: kubernetes-dashboard-auth
+    jsonPointers:
+    - /spec/template/metadata/annotations/checksum~1config
+  - group: apps
+    kind: Deployment
+    name: kubernetes-dashboard-api
+    jsonPointers:
+    - /spec/template/metadata/annotations/checksum~1config
+  - kind: Secret
+    name: kubernetes-dashboard-csrf
+    jsonPointers:
+    - /data/private.key

@@ -1,0 +1,24 @@
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: mlflow
+  annotations:
+    argocd.argoproj.io/sync-options: ServerSideApply=true
+spec:
+  refreshInterval: 24h
+  dataFrom:
+  - extract:
+      key: snowblink/mlflow/minio
+  secretStoreRef:
+    name: secrets
+    kind: ClusterSecretStore
+  target:
+    name: mlflow-minio
+    creationPolicy: Owner
+    template:
+      metadata:
+        annotations:
+          reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+          reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+          reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: "mlflow"
+          relfector.v1.k8s.emberstack.com/reflection-auto-namespaces: "mlflow"

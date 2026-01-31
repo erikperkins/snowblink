@@ -6,16 +6,20 @@ metadata:
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "10"
+  labels:
+    application: postgresql
 spec:
-  project: glint
-  source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/postgresql
+  project: snowblink
+  sources:
+  - repoURL: https://cloudnative-pg.github.io/charts
+    chart: cloudnative-pg
+    targetRevision: 0.26.1
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/postgresql/manifests
     targetRevision: HEAD
-    helm:
-      valueFiles:
-      - values.yaml
+    directory:
+      recurse: true
   destination:
     namespace: postgresql
     name: in-cluster

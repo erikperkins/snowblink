@@ -5,6 +5,10 @@ metadata:
   name: openbao
   finalizers:
   - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "20"
+  labels:
+    application: openbao
 spec:
   project: tansu
   sources:
@@ -12,11 +16,12 @@ spec:
       targetRevision: 0.21.2
       chart: openbao
       helm:
-        server:
-          dataStorage:
-            size: 1Gi
-        ui:
-          enabled: true
+        valuesObject:
+          server:
+            dataStorage:
+              size: 1Gi
+          ui:
+            enabled: true
   destination:
     namespace: openbao
     name: in-cluster

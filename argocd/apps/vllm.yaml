@@ -6,16 +6,24 @@ metadata:
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "30"
+  labels:
+    application: vllm
 spec:
-  project: glint
-  source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/vllm
-    targetRevision: HEAD
+  project: snowblink
+  sources:
+  - repoURL: https://vllm-project.github.io/production-stack
+    chart: vllm-stack
+    targetRevision: 0.1.8
     helm:
       valueFiles:
-      - values.yaml
+      - $snowblink/argocd/vllm/values.yaml
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision: HEAD
+    ref: snowblink
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/vllm/manifests
+    targetRevision: HEAD
   destination:
     namespace: vllm
     name: in-cluster
@@ -27,3 +35,19 @@ spec:
     syncOptions:
     - CreateNamespace=true
     - ApplyOutOfSyncOnly=true
+    - ServerSideApply=true
+  ignoreDifferences:  
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    jqPathExpressions:
+    - .spec.parentRefs[].group
+    - .spec.parentRefs[].kind
+    - .spec.rules[].backendRefs[].group
+    - .spec.rules[].backendRefs[].kind
+    - .spec.rules[].backendRefs[].weight
+  - group: external-secrets.io
+    kind: ExternalSecret
+    jqPathExpressions:
+    - .spec.dataFrom[].extract.conversionStrategy
+    - .spec.dataFrom[].extract.decodingStrategy
+    - .spec.dataFrom[].extract.metadataPolicy

@@ -1,0 +1,57 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  namespace: argocd
+  name: prometheus
+  finalizers:
+  - resources-finalizer.argocd.argoproj.io
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  labels:
+    application: prometheus
+spec:
+  project: snowblink
+  sources:
+  - repoURL: oci://ghcr.io/prometheus-community/charts/kube-prometheus-stack
+    path: .
+    targetRevision: 79.9.0
+    helm:
+      valueFiles:
+      - $snowblink/argocd/prometheus/kube-prometheus-stack/values.yaml
+  - repoURL: oci://ghcr.io/prometheus-community/charts/prometheus-adapter
+    path: .
+    targetRevision: 5.2.0
+    helm:
+      valueFiles:
+      - $snowblink/argocd/prometheus/prometheus-adapter/values.yaml
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision: HEAD
+    ref: snowblink
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/prometheus/manifests
+    targetRevision: HEAD
+  destination:
+    namespace: prometheus
+    name: in-cluster
+  syncPolicy:
+    automated:
+      enabled: true
+      selfHeal: true
+      prune: true
+    syncOptions:
+    - CreateNamespace=true
+    - ApplyOutOfSyncOnly=true
+    - ServerSideApply=true
+    managedNamespaceMetadata:
+      labels:
+        hub.jupyter.org/network-access-hub: "true"
+  ignoreDifferences:
+  - group: external-secrets.io  
+    kind: ExternalSecret
+    jqPathExpressions:
+    - .spec.data[].remoteRef.conversionStrategy
+    - .spec.data[].remoteRef.decodingStrategy
+    - .spec.data[].remoteRef.metadataPolicy
+    - .spec.dataFrom[].extract.conversionStrategy
+    - .spec.dataFrom[].extract.decodingStrategy
+    - .spec.dataFrom[].extract.metadataPolicy

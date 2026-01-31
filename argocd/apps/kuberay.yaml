@@ -6,20 +6,30 @@ metadata:
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "20"
+  labels:
+    application: kuberay
 spec:
-  project: glint
-  source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/kuberay
-    targetRevision: HEAD
+  project: snowblink
+  sources:
+  - repoURL: https://ray-project.github.io/kuberay-helm
+    chart: kuberay-operator
+    targetRevision: 1.5.1
     helm:
       skipCrds: false
       parameters:
       - name: kuberay-apiserver.security
         value: null
+      - name: kuberay-apiserver.singleNamespaceInstall
+        value: "true"
       valueFiles:
-      - values.yaml
+      - $snowblink/argocd/kuberay/values.yaml
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision: HEAD
+    ref: snowblink
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/kuberay/manifests
+    targetRevision: HEAD
   destination:
     namespace: kuberay
     name: in-cluster

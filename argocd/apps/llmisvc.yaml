@@ -6,22 +6,33 @@ metadata:
   finalizers:
     - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "30"
+  labels:
+    application: llmisvc
 spec:
-  project: glint
+  project: snowblink
   sources:
-    - repoURL: git@github.com:erikperkins/glint
-      path: argocd/llmisvc
-      targetRevision: HEAD
-      helm:
-        valueFiles:
-          - values.yaml
-    - repoURL: https://github.com/kubernetes-sigs/gateway-api-inference-extension
-      path: config/crd/bases
-      targetRevision: v1.2.1
-    - repoURL: oci://registry.k8s.io/lws/charts/lws
-      chart: lws
-      targetRevision: 0.7.0
+  - repoURL: oci://ghcr.io/kserve/charts/kserve-llmisvc-crd
+    path: .
+    targetRevision: v0.16.0
+  - repoURL: oci://ghcr.io/kserve/charts/kserve-llmisvc-resources
+    pahh: .
+    targetRevision: v0.16.0
+    helm:
+      valueFiles:
+        - $snowblink/argocd/llmisvc/kserve-llmisvc-resources/values.yaml
+  - repoURL: https://github.com/kubernetes-sigs/gateway-api-inference-extension
+    path: config/crd/bases
+    targetRevision: v1.2.1
+    helm:
+      valueFiles:
+      - $snowblink/argocd/llmisvc/lws/values.yaml
+  - repoURL: oci://registry.k8s.io/lws/charts/lws
+    path: .
+    targetRevision: 0.7.0
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision: HEAD
+    ref: snowblink
   destination:
     namespace: llmisvc
     name: in-cluster

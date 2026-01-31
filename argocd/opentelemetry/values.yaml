@@ -1,12 +1,15 @@
-opentelemetry-operator:
-  admissionWebhooks:
-    certManager:
-      enabled: true
-  manager:
-    serviceMonitor:
-      enabled: false
-    prometheusRule:
-      enabled: false
-    collectorImage:
-      repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib
-      tag: 0.141.0
+admissionWebhooks:
+  failurePolicy: Fail
+  pods:
+    failurePolicy: Fail
+  certManager:
+    enabled: true
+manager:
+  serviceMonitor:
+    enabled: false
+  prometheusRule:
+    enabled: false
+  collectorImage:
+    repository: ghcr.io/open-telemetry/opentelemetry-collector-releases/opentelemetry-collector-contrib
+    tag: 0.141.0
+priorityClassName: system-cluster-critical

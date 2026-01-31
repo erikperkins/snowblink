@@ -1,0 +1,25 @@
+loglevel: 1
+prometheus:
+  url: http://prometheus-prometheus.prometheus.svc.cluster.local
+  port: 9090
+rules:
+  default: true
+  custom:
+  - seriesQuery: '{__name__=~"^vllm:num_requests_waiting$"}'
+    resources:
+      overrides:
+        namespace:
+          resource: "namespace"
+    name:
+      matches: ""
+      as: "vllm_num_requests_waiting"
+    metricsQuery: sum by(namespace) (vllm:num_requests_waiting)
+  - seriesQuery: '{__name__=~"^vllm:num_requests_running$"}'
+    resources:
+      overrides:
+        namespace:
+          resource: "namespace"
+    name:
+      matches: ""
+      as: "vllm_num_requests_running"
+    metricsQuery: sum by(namespace, model_name) (vllm:num_requests_running)

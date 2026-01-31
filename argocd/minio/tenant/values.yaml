@@ -1,0 +1,29 @@
+tenant:
+  name: tenant
+  pools:
+    - servers: 4
+      volumesPerServer: 4
+      size: 512Mi
+      name: pool-0
+  certificate:
+    requestAutoCert: false
+  metrics:
+    enabled: true
+  features:
+    bucketDNS: true
+  buckets:
+  - name: mlflow
+    objectLock: false
+  - name: kserve
+    objectLock: false
+  - name: loki-chunks
+    objectLock: false
+  - name: loki-ruler
+    objectLock: false
+  - name: loki-admin
+    objectLock: false
+  users:
+  - name: mlflow-minio
+  - name: loki
+  - name: kserve
+  prometheusOperator: false

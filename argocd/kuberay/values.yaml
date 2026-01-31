@@ -1,14 +1,11 @@
-kuberay-operator:
-  metrics:
+metrics:
+  enabled: true
+  serviceMonitor:
     enabled: true
-    serviceMonitor:
-      enabled: true
-      selector:
-        app.kubernetes.io/instance: kuberay-operator
-        app.kubernetes.io/name: kuberay-operator
-  singleNamespaceInstall: true
-  env:
-  - name: ENABLE_LOGIN_SHELL
-    value: "true"
-kuberay-apiserver:
-  singleNamespaceInstall: true
+    selector:
+      app.kubernetes.io/instance: kuberay-operator
+      app.kubernetes.io/name: kuberay-operator
+singleNamespaceInstall: true
+env:
+- name: ENABLE_LOGIN_SHELL
+  value: "true"

@@ -6,16 +6,29 @@ metadata:
   finalizers:
     - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "1"
+    argocd.argoproj.io/sync-wave: "10"
+  labels:
+    application: minio
 spec:
-  project: glint
-  source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/minio
-    targetRevision: HEAD
+  project: snowblink
+  sources:
+  - repoURL: https://operator.min.io
+    chart: operator
+    targetRevision: 7.1.1
+  - repoURL: https://operator.min.io
+    chart: tenant
+    targetRevision: 7.1.1
     helm:
       valueFiles:
-        - values.yaml
+      - $snowblink/argocd/minio/tenant/values.yaml
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision: HEAD
+    ref: snowblink
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/minio/manifests
+    targetRevision: HEAD
+    directory:
+      recurse: true
   destination:
     namespace: minio
     name: in-cluster
@@ -27,3 +40,19 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ApplyOutOfSyncOnly=true
+      - ServerSideApply=true
+  ignoreDifferences:
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    jqPathExpressions:
+    - .spec.parentRefs[].group
+    - .spec.parentRefs[].kind
+    - .spec.rules[].backendRefs[].group
+    - .spec.rules[].backendRefs[].kind
+    - .spec.rules[].backendRefs[].weight
+  - group: external-secrets.io
+    kind: ExternalSecret
+    jqPathExpressions:
+    - .spec.dataFrom[].extract.conversionStrategy
+    - .spec.dataFrom[].extract.decodingStrategy
+    - .spec.dataFrom[].extract.metadataPolicy

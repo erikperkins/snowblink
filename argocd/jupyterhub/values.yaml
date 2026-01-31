@@ -1,94 +1,262 @@
-jupyterhub:
-  singleuser:
-    image:
-      name: quay.io/jupyter/scipy-notebook
-      tag: python-3.13.11
-    profileList:
-    - display_name: "Basic"
-      description: "Python 3.13.11 Notebook"
-      default: true
-    - display_name: "Dask"
-      description: "Dask / Python 3.13.11 Notebook"
-      kubespawner_override:
-        image: erikperkins/dask-notebook:python-3.13.11
-    - display_name: "PySpark"
-      description: "PySpark 4.0.0 / Python 3.13.5 Notebook"
-      kubespawner_override:
-        image: erikperkins/pyspark-notebook:spark-4.0.0
-    - display_name: "Pytorch"
-      description: "Pytorch / CUDA 12 / Python 3.12.9 Notebook"
-      kubespawner_override:
-        image: quay.io/jupyter/pytorch-notebook:cuda12-python-3.12.9
-    serviceAccountName: singleuser
-    memory:
-      guarantee: 1G
-    networkPolicy:
-      enabled: false
-    allowPrivilegeEscalation: true
-    extraEnv:
-      GRANT_SUDO: "yes"
-    cmd: null
-    uid: 0
-    lifecycleHooks:
-      postStart:
-        exec:
-          command:
-            - /usr/bin/su
-            - "-"
-            - jovyan
-            - "-c"
-            - /opt/conda/bin/pip install jupyterlab-execute-time
-    extraFiles:
-      ipython_kernel_config:
-        mountPath: /home/jovyan/.ipython/profile_default/ipython_kernel_config.py
-        stringData: |
-          c.InteractiveShellApp.extensions.append('sparkmonitor.kernelextension')
-      jupyter-server-config:
-        mountPath: /etc/jupyter/jupyter_server_config.py
-        stringData: |
-          c.ServerProxy.host_allowlist = lambda app, host: host.endswith(("dask", "jupyterhub"))
-      dask-dashboard-config:
-        mountPath: /home/jovyan/.config/dask/distributed.yaml
-        stringData: |
-          distributed:
-            dashboard:
-              link: "https://jupyterhub.k8s.local/user/{JUPYTERHUB_USER}/proxy/{host}:{port}/status"
-  ingress:
+singleuser:
+  image:
+    name: quay.io/jupyter/scipy-notebook
+    tag: python-3.13.11
+  profileList:
+  - display_name: "Basic"
+    description: "Python 3.13.11 Notebook"
+    default: true
+  - display_name: "Dask"
+    description: "Dask / Python 3.13.11 Notebook"
+    kubespawner_override:
+      image: erikperkins/dask-notebook:python-3.13.11
+  - display_name: "PySpark"
+    description: "PySpark 4.0.0 / Python 3.13.5 Notebook"
+    kubespawner_override:
+      image: erikperkins/pyspark-notebook:spark-4.0.0
+  - display_name: "Pytorch"
+    description: "Pytorch / CUDA 12 / Python 3.13.7 Notebook"
+    kubespawner_override:
+      image: quay.io/jupyter/pytorch-notebook:cuda12-python-3.13.7
+      tolerations:
+      - key: compute
+        operator: Equal
+        value: gpu
+        effect: NoSchedule
+      node_selector:
+        type: gpu
+  serviceAccountName: singleuser
+  networkPolicy:
     enabled: false
-  proxy:
-    service:
-      type: ClusterIP
-    chp:
-      revisionHistoryLimit: 1
-    annotations:
-      instrumentation.opentelemetry.io/inject-nodejs: "opentelemetry/instrumentation"
-  scheduling:
-    userScheduler:
-      replicas: 1
-  hub:
+  allowPrivilegeEscalation: true
+  cmd: null
+  uid: 0
+  cpu:
+    guarantee: 2
+  memory:
+    guarantee: 1G
+  storage:
+    type: none
+    extraVolumes:
+    - name: notebooks
+      emptyDir:
+        sizeLimit: 128Mi
+    - name: dotenv
+      secret: 
+        secretName: dotenv
+    - name: gitconfig
+      secret:
+        secretName: gitconfig
+    extraVolumeMounts:
+    - name: notebooks
+      mountPath: /home/jovyan/snowblink
+      subPath: snowblink
+    - name: dotenv
+      mountPath: /home/jovyan/.env
+      subPath: dotenv
+    - name: gitconfig
+      mountPath: /home/jovyan/.gitconfig
+      subPath: gitconfig
+  initContainers:
+  - name: git
+    image: alpine/git:v2.52.0
+    command:
+    - /bin/sh
+    - -c
+    - >
+      git clone --sparse https://$GITHUB_ACCESS_TOKEN@github.com/erikperkins/snowblink;
+      cd snowblink;
+      git sparse-checkout set notebooks;
+    env:
+    - name: GITHUB_ACCESS_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: github
+          key: token
+    volumeMounts:
+    - name: notebooks
+      mountPath: /git
+  lifecycleHooks:
+    postStart:
+      exec:
+        command:
+        - /bin/sh
+        - -c
+        - >
+          /bin/chown -R jovyan /home/jovyan;
+          /usr/bin/su - jovyan -c "/opt/conda/bin/pip install jupyterlab-execute-time jupyterlab-horizon-theme mlflow==3.7.0 psycopg2-binary boto3 dotenv optuna";
+  extraLabels:
+    sidecar.istio.io/inject: "true"
+  extraEnv:
+    GRANT_SUDO: "yes"
+    AWS_ACCESS_KEY_ID:
+      valueFrom:
+        secretKeyRef:
+          name: aws
+          key: awsAccessKeyId
+    AWS_SECRET_ACCESS_KEY:
+      valueFrom:
+        secretKeyRef:
+          name: aws
+          key: awsSecretAccessKey
+  extraFiles:
+    ipython_kernel_config.py:
+      mountPath: /home/jovyan/.ipython/profile_default/ipython_kernel_config.py
+      stringData: |
+        c.InteractiveShellApp.extensions.append('sparkmonitor.kernelextension')
+    jupyter_server_config.py:
+      mountPath: /etc/jupyter/jupyter_server_config.py
+      stringData: |
+        c.ServerProxy.host_allowlist = lambda app, host: host.endswith(("dask", "jupyterhub"))
+    distributed.yaml:
+      mountPath: /home/jovyan/.config/dask/distributed.yaml
+      stringData: |
+        distributed:
+          dashboard:
+            link: "https://jupyterhub.snowb.link/user/{JUPYTERHUB_USER}/proxy/{host}:{port}/status"
+    overrides.json:
+      mountPath: /opt/conda/share/jupyter/lab/settings/overrides.json
+      stringData: |
+        {
+          "@jupyterlab/notebook-extension:tracker": {
+            "recordTiming": true,
+            "enableKernelInitNotification": false,
+            "codeCellConfig": {
+              "indentUnit": "2",
+              "tabSize": 2
+            },
+            "defaultCell": "code",
+            "autoStartDefaultKernel": false,
+            "showInputPlaceholder": true,
+            "inputHistoryScope": "global",
+            "kernelShutdown": false,
+            "markdownCellConfig": {
+              "indentUnit": "2",
+              "tabSize": 0
+            },
+            "autoRenderMarkdownCells": false,
+            "rawCellConfig": {
+              "indentUnit": "2",
+              "tabSize": 2
+            },
+            "scrollPastEnd": true,
+            "overscanCount": 1,
+            "maxNumberOutputs": 50,
+            "scrollHeadingToTop": true,
+            "showEditorForReadOnlyMarkdown": true,
+            "kernelStatus": {
+              "showOnStatusBar": false,
+              "showProgress": true,
+              "showJumpToRecentExecutionButton": false
+            },
+            "documentWideUndoRedo": false,
+            "showHiddenCellsButton": true,
+            "renderingLayout": "default",
+            "sideBySideLeftMarginOverride": "10px",
+            "sideBySideRightMarginOverride": "10px",
+            "sideBySideOutputRatio": 1,
+            "windowingMode": "contentVisibility",
+            "accessKernelHistory": false,
+            "addExtraLineOnCellMerge": true,
+            "showMinimap": false,
+            "useSystemClipboardForCells": false
+          },
+          "@jupyterlab/apputils-extension:themes": {
+            "theme": "JupyterLab Horizon"
+          },
+          "@jupyterlab/fileeditor-extension:plugin": {
+            "editorConfig": {
+              "lineNumbers": true,
+              "indentUnit": "2"
+            }
+          }
+        }
+ingress:
+  enabled: false
+proxy:
+  service:
+    type: ClusterIP
+  chp:
     revisionHistoryLimit: 1
-    config:
-      Authenticator:
-        admin_users:
-        - admin
-        allowed_users:
-        - perkins
-      NativeAuthenticator:
-        check_common_password: true
-        minimum_password_length: 8
-        open_signup: true
-        ask_email_on_signup: false
-      JupyterHub:
-        authenticator_class: native
-    annotations:
-      instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
-    networkPolicy:
-      interNamespaceAccessLabels: accept
-    extraConfig:
-      03-add-container-port.py: |
-        from kubernetes_asyncio import client
-        def modify_pod_hook(spawner, pod):
-            pod.spec.containers[0].ports.append(client.V1ContainerPort(4040, name = 'spark', protocol='TCP'))
-            pod.spec.containers[0].ports.append(client.V1ContainerPort(18080, name = 'sparkhistoryui', protocol='TCP'))
-            return pod
-        c.KubeSpawner.modify_pod_hook = modify_pod_hook
+    extraEnv:
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-collector.opentelemetry.svc.cluster.local:4318
+      CONFIGPROXY_AUTH_TOKEN:
+        valueFrom:
+          secretKeyRef:
+            name: hubproxy
+            key: token
+  annotations:
+    instrumentation.opentelemetry.io/inject-nodejs: "opentelemetry/instrumentation"
+prePuller:
+  hook:
+    enabled: false
+  extraTolerations:
+  - key: compute
+    operator: Equal
+    value: gpu
+    effect: NoSchedule
+scheduling:
+  userScheduler:
+    replicas: 1
+  podPriority:
+    enabled: true
+    globalDefault: false
+    defaultPriority: 1000000000
+  userPods:
+    nodeAffinity:
+      matchNodePurpose: require
+hub:
+  revisionHistoryLimit: 1
+  annotations:
+    instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
+  networkPolicy:
+    interNamespaceAccessLabels: accept
+  extraEnv:
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://opentelemetry-collector.opentelemetry.svc.cluster.local:4318
+    GITHUB_CLIENT_ID:
+      valueFrom:
+        secretKeyRef:
+          name: oauth
+          key: clientId
+    GITHUB_CLIENT_SECRET:
+      valueFrom:
+        secretKeyRef:
+          name: oauth
+          key: clientSecret
+    GITHUB_OAUTH_CALLBACK_URL:
+      valueFrom:
+        secretKeyRef:
+          name: oauth
+          key: oauthCallbackUrl
+    GITHUB_ACCESS_TOKEN:
+      valueFrom:
+        secretKeyRef:
+          name: github
+          key: token
+    CONFIGPROXY_AUTH_TOKEN:
+      valueFrom:
+        secretKeyRef:
+          name: hubproxy
+          key: token
+  extraConfig:
+    config: |
+      c.Authenticator.enable_auth_state = True
+      c.JupyterHub.authenticator_class = 'oauthenticator.github.GitHubOAuthenticator'
+      c.GitHubOAuthenticator.client_id = os.getenv("GITHUB_CLIENT_ID")
+      c.GitHubOAuthentiactor.client_secret = os.getenv("GITHUB_CLIENT_SECRET")
+      c.GitHubOAuthenticator.oauth_callback_url = os.getenv("GITHUB_OAUTH_CALLBACK_URL")
+      c.GitHubOAuthenticator.admin_users = ["admin"]
+      c.GitHubOAuthenticator.allowed_users = ["erikperkins"]
+    pre_spawn_hook: |
+      import os
+      async def pre_spawn_hook(spawner):
+        auth_state = await spawner.user.get_auth_state()
+        spawner.environment["GITHUB_ACCESS_TOKEN"] = os.getenv("GITHUB_ACCESS_TOKEN")
+      c.KubeSpawner.pre_spawn_hook = pre_spawn_hook
+    modify_pod_hook: |
+      from kubernetes_asyncio import client
+      def modify_pod_hook(spawner, pod):
+          pod.spec.containers[0].ports.append(client.V1ContainerPort(4040, name = 'spark', protocol='TCP'))
+          pod.spec.containers[0].ports.append(client.V1ContainerPort(18080, name = 'sparkhistoryui', protocol='TCP'))
+          return pod
+      c.KubeSpawner.modify_pod_hook = modify_pod_hook

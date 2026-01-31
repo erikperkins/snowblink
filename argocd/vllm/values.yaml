@@ -1,120 +1,156 @@
-vllm-stack:
-  servingEngineSpec:
-    labels:
-      environment: test
-      release: test
-    runtimeClassName: ""
-    modelSpec:
-    - name: llama
-      repository: "vllm/vllm-openai"
-      tag: "v0.11.2"
-      imagePullPolicy: IfNotPresent
-      modelURL: "meta-llama/Llama-3.2-3B-Instruct"
-      podAnnotations:
-        instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
-      replicaCount: 1
-      requestCPU: 4
-      requestMemory: 7Gi
-      requestGPU: 0.4
-      pvcStorage: 7Gi
-      extraVolumes:
-      - name: logconfig
-        configMap:
-          name: logconfig
-      extraVolumeMounts:
-      - name: logconfig
-        mountPath: "/vllm-workspace/logconfig"
-      vllmConfig:
-        enableChunkedPrefill: false
-        enablePrefixCaching: false
-        maxModelLen: 4096
-        dtype: bfloat16
-        gpuMemoryUtilization: 0.4
-        extraArgs:
-        - "--enable-log-requests"
-        - "--trust-remote-code"
-        - "--enable-sleep-mode"
-      env:
-        - name: VLLM_SERVER_DEV_MODE
-          value: "1"
-      hf_token:
-        secretName: huggingface
-        secretKey: token
-    - name: nomic
-      repository: "vllm/vllm-openai"
-      tag: "v0.11.2"
-      imagePullPolicy: IfNotPresent
-      modelURL: "nomic-ai/nomic-embed-text-v1.5"
-      podAnnotations:
-        instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
-      replicaCount: 1
-      requestCPU: 2
-      requestMemory: 1Gi
-      requestGPU: 0.2
-      pvcStorage: 1Gi
-      extraVolumes:
-      - name: logconfig
-        configMap:
-          name: logconfig
-      extraVolumeMounts:
-      - name: logconfig
-        mountPath: "/vllm-workspace/logconfig"
-      vllmConfig:
-        enableChunkedPrefill: false
-        enablePrefixCaching: false
-        maxModelLen: &max_chunk_length 2048
-        dtype: bfloat16
-        gpuMemoryUtilization: 0.1
-        extraArgs:
-        - "--enable-log-requests"
-        - "--trust-remote-code"
-        - "--enable-sleep-mode"
-      env:
-        - name: VLLM_SERVER_DEV_MODE
-          value: "1"
-      hf_token:
-        secretName: huggingface
-        secretKey: token
-    - name: mxbai
-      repository: "vllm/vllm-openai"
-      tag: "v0.11.2"
-      imagePullPolicy: IfNotPresent
-      modelURL: "mixedbread-ai/mxbai-rerank-base-v2"
-      podAnnotations:
-        instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
-      replicaCount: 1
-      requestCPU: 2
-      requestMemory: 1.5Gi
-      requestGPU: 0.2
-      pvcStorage: 1.5Gi
-      extraVolumes:
-      - name: logconfig
-        configMap:
-          name: logconfig
-      extraVolumeMounts:
-      - name: logconfig
-        mountPath: "/vllm-workspace/logconfig"
-      vllmConfig:
-        enableChunkedPrefill: false
-        enablePrefixCaching: false
-        maxModelLen: *max_chunk_length
-        dtype: bfloat16
-        gpuMemoryUtilization: 0.2
-        extraArgs:
-        - "--enable-log-requests"
-        - "--hf_overrides"
-        - '{"architectures": ["Qwen2ForSequenceClassification"],"classifier_from_token": ["0", "1"], "method": "from_2_way_softmax"}'
-        - "--enable-sleep-mode"
-      env:
-        - name: VLLM_SERVER_DEV_MODE
-          value: "1"
-      hf_token:
-        secretName: huggingface
-        secretKey: token
-  routerSpec:
-    enableRouter: true
-    resources:
-      requests:
-        memory: 512Mi
-      limits:
-        memory: 1Gi
+servingEngineSpec:
+  labels:
+    environment: test
+    release: test
+  runtimeClassName: ""
+  tolerations:
+  - key: compute
+    operator: Equal
+    value: gpu
+    effect: NoSchedule
+  modelSpec:
+  - name: llama
+    repository: 822987764804.dkr.ecr.us-east-1.amazonaws.com/vllm/vllm-openai
+    tag: "v0.13.0"
+    imagePullPolicy: IfNotPresent
+    modelURL: "meta-llama/Llama-3.2-3B-Instruct"
+    annotations:
+      argocd.argoproj.io/sync-wave: "33"
+    podAnnotations:
+      instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
+    replicaCount: 1
+    requestCPU: 3
+    requestMemory: 8Gi
+    requestGPU: 0.8
+    pvcStorage: 8Gi
+    extraVolumes:
+    - name: logconfig
+      configMap:
+        name: logconfig
+    extraVolumeMounts:
+    - name: logconfig
+      mountPath: "/vllm-workspace/logconfig"
+    vllmConfig:
+      enableChunkedPrefill: false
+      enablePrefixCaching: false
+      maxModelLen: 16384
+      dtype: half
+      gpuMemoryUtilization: 0.8
+      extraArgs:
+      - "--enable-log-requests"
+      - "--trust-remote-code"
+      - "--enable-sleep-mode"
+    env:
+      - name: OTEL_EXPORTER_OTLP_ENDPOINT
+        value: http://opentelemetry-collector.opentelemetry.svc.cluster.local:4318
+      - name: VLLM_SERVER_DEV_MODE
+        value: "1"
+    hf_token:
+      secretName: huggingface
+      secretKey: token
+  - name: mxbai
+    repository: 822987764804.dkr.ecr.us-east-1.amazonaws.com/vllm/vllm-openai
+    tag: "v0.13.0"
+    imagePullPolicy: IfNotPresent
+    modelURL: "mixedbread-ai/mxbai-rerank-base-v2"
+    annotations:
+      argocd.argoproj.io/sync-wave: "32"
+    podAnnotations:
+      instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
+    replicaCount: 1
+    requestCPU: 3
+    requestMemory: 3Gi
+    requestGPU: 0.8
+    pvcStorage: 3Gi
+    extraVolumes:
+    - name: logconfig
+      configMap:
+        name: logconfig
+    extraVolumeMounts:
+    - name: logconfig
+      mountPath: "/vllm-workspace/logconfig"
+    vllmConfig:
+      enableChunkedPrefill: false
+      enablePrefixCaching: false
+      maxModelLen: 8192
+      dtype: half
+      gpuMemoryUtilization: 0.8
+      extraArgs:
+      - "--enable-log-requests"
+      - "--hf_overrides"
+      - '{"architectures": ["Qwen2ForSequenceClassification"],"classifier_from_token": ["0", "1"], "method": "from_2_way_softmax"}'
+      - "--enable-sleep-mode"
+    env:
+      - name: OTEL_EXPORTER_OTLP_ENDPOINT
+        value: http://opentelemetry-collector.opentelemetry.svc.cluster.local:4318
+      - name: VLLM_SERVER_DEV_MODE
+        value: "1"
+    hf_token:
+      secretName: huggingface
+      secretKey: token
+  - name: nomic
+    repository: 822987764804.dkr.ecr.us-east-1.amazonaws.com/vllm/vllm-openai
+    tag: "v0.13.0"
+    imagePullPolicy: IfNotPresent
+    modelURL: "nomic-ai/nomic-embed-text-v1.5"
+    annotations:
+      argocd.argoproj.io/sync-wave: "31"
+    podAnnotations:
+      instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
+    replicaCount: 1
+    requestCPU: 3
+    requestMemory: 1Gi
+    requestGPU: 0.5
+    pvcStorage: 1Gi
+    extraVolumes:
+    - name: logconfig
+      configMap:
+        name: logconfig
+    extraVolumeMounts:
+    - name: logconfig
+      mountPath: "/vllm-workspace/logconfig"
+    vllmConfig:
+      enableChunkedPrefill: false
+      enablePrefixCaching: false
+      maxModelLen: 2048
+      dtype: half
+      gpuMemoryUtilization: 0.5
+      extraArgs:
+      - "--enable-log-requests"
+      - "--trust-remote-code"
+      - "--enable-sleep-mode"
+    env:
+      - name: OTEL_EXPORTER_OTLP_ENDPOINT
+        value: http://opentelemetry-collector.opentelemetry.svc.cluster.local:4318
+      - name: VLLM_SERVER_DEV_MODE
+        value: "1"
+    hf_token:
+      secretName: huggingface
+      secretKey: token
+routerSpec:
+  repository: 822987764804.dkr.ecr.us-east-1.amazonaws.com/lmcache/lmstack-router
+  tag: latest
+  imagePullPolicy: IfNotPresent
+  enableRouter: true
+  autoscaling:
+    enabled: true
+  podAnnotations:
+    instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
+  priorityClassName: system-cluster-critical
+  resources:
+    requests:
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+  livenessProbe:
+    initialDelaySeconds: 30
+    periodSeconds: 10
+    failureThreshold: 3
+  startupProbe:
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    failureThreshold: 3
+  readinessProbe:
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    failureThreshold: 3

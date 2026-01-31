@@ -6,70 +6,24 @@ metadata:
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "10"
+  labels:
+    application: milvus
 spec:
-  project: glint
-  source:
-    repoURL: https://zilliztech.github.io/milvus-helm
+  project: snowblink
+  sources:
+  - repoURL: https://zilliztech.github.io/milvus-helm
     chart: milvus
     targetRevision: 5.0.9
     helm:
-      valuesObject:
-        image:
-          all:
-            tag: v2.6.6
-        pulsarv3:
-          enabled: false
-        woodpecker:
-          enabled: true
-          replicacount: 2
-          persistence:
-            size: 1Gi
-        streaming:
-          enabled: true
-        extraConfigFiles:
-          user.yaml: |2+
-            trace:
-              exporter: otlp
-              sampleFraction: 1
-              otlp:
-                endpoint: http://opentelemetry-collector.opentelemetry.svc.cluster.local:4317
-                method: grpc
-                secure: false
-              initTimeoutSeconds: 10
-        indexNode:
-          enabled: false
-        minio:
-          persistence:
-            size: 1Gi
-        etcd:
-          persistence:
-            size: 1Gi
-        metrics:
-          enabled: true
-          serviceMonitor:
-            enabled: true
-        extraObjects:
-        - apiVersion: gateway.networking.k8s.io/v1
-          kind: HTTPRoute
-          metadata:
-            name: milvus
-          spec:
-            parentRefs:
-            - name: traefik-gateway
-              namespace: traefik
-              sectionName: websecure
-            hostnames:
-            - "milvus.k8s.local"
-            - "milvus.snowb.link"
-            rules:
-            - matches:
-              - path:
-                  type: PathPrefix
-                  value: /
-              backendRefs:
-              - name: milvus
-                port: 9091
+      valueFiles:
+      - $snowblink/argocd/milvus/values.yaml
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision: HEAD
+    ref: snowblink
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/milvus/manifests
+    targetRevision: HEAD
   destination:
     namespace: milvus
     name: in-cluster
@@ -88,3 +42,11 @@ spec:
     jqPathExpressions:
     - .spec.volumeClaimTemplates[].apiVersion
     - .spec.volumeClaimTemplates[].kind
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    jqPathExpressions:
+    - .spec.parentRefs[].group
+    - .spec.parentRefs[].kind
+    - .spec.rules[].backendRefs[].group
+    - .spec.rules[].backendRefs[].kind
+    - .spec.rules[].backendRefs[].weight

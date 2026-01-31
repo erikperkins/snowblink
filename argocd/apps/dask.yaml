@@ -6,16 +6,29 @@ metadata:
   finalizers:
     - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "20"
+  labels:
+    application: dask
 spec:
-  project: glint
-  source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/dask
-    targetRevision: HEAD
+  project: snowblink
+  sources:
+  - repoURL: https://helm.dask.org
+    chart: dask-kubernetes-operator
+    targetRevision: 2025.7.0
     helm:
-      valueFiles:
-        - values.yaml
+      valuesObject:
+        metrics:
+          scheduler:
+            enabled: true
+            serviceMonitor:
+              enabled: true
+          worker:
+            enabled: true
+            podMonitor:
+              enabled: true
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/dask/manifests
+    targetRevision: HEAD
   destination:
     namespace: dask
     name: in-cluster
@@ -27,3 +40,4 @@ spec:
     syncOptions:
       - CreateNamespace=true
       - ApplyOutOfSyncOnly=true
+      - ServerSideApply=true

@@ -6,16 +6,24 @@ metadata:
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "21"
+  labels:
+    application: jupyterhub
 spec:
-  project: glint
-  source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/jupyterhub
-    targetRevision: HEAD
+  project: snowblink
+  sources:
+  - repoURL: https://hub.jupyter.org/helm-chart
+    chart: jupyterhub
+    targetRevision: 4.3.2
     helm:
       valueFiles:
-      - values.yaml
+      - $snowblink/argocd/jupyterhub/values.yaml
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision: HEAD
+    ref: snowblink
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/jupyterhub/manifests
+    targetRevision: HEAD
   destination:
     namespace: jupyterhub
     name: in-cluster
@@ -33,9 +41,13 @@ spec:
   - kind: Secret
     name: hub
     jsonPointers:
+    - /data/hub.config.ConfigurableHTTPProxy.auth_token
     - /data/hub.config.CryptKeeper.keys
     - /data/hub.config.JupyterHub.cookie_secret
-    - /data/hub.config.ConfigurableHttpProxy.auth_token
+  - kind: Secret
+    name: singleuser
+    jsonPointers:
+    - /data/dask-dashboard-config
   - group: apps
     kind: Deployment
     name: hub
@@ -46,3 +58,20 @@ spec:
     name: proxy
     jsonPointers:
     - /spec/template/metadata/annotations/checksum~1auth-token
+  - group: gateway.networking.k8s.io
+    kind: HTTPRoute
+    jqPathExpressions:
+    - .spec.parentRefs[].group
+    - .spec.parentRefs[].kind
+    - .spec.rules[].backendRefs[].group
+    - .spec.rules[].backendRefs[].kind
+    - .spec.rules[].backendRefs[].weight
+  - group: external-secrets.io
+    kind: ExternalSecret
+    jqPathExpressions:
+    - .spec.data[].remoteRef.conversionStrategy
+    - .spec.data[].remoteRef.decodingStrategy
+    - .spec.data[].remoteRef.metadataPolicy
+    - .spec.dataFrom[].extract.conversionStrategy
+    - .spec.dataFrom[].extract.decodingStrategy
+    - .spec.dataFrom[].extract.metadataPolicy

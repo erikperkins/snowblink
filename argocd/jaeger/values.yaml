@@ -1,3 +1,0 @@
-jaeger-operator:
-  rbac:
-    clusterRole: true

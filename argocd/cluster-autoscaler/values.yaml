@@ -1,0 +1,7 @@
+priorityClassName: system-node-critical
+rbac:
+  serviceAccount:
+    name: cluster-autoscaler
+autoDiscovery:
+  clusterName: snowblink
+awsRegion: us-east-1
