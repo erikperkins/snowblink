@@ -42,7 +42,7 @@ singleuser:
       emptyDir:
         sizeLimit: 128Mi
     - name: dotenv
-      secret: 
+      secret:
         secretName: dotenv
     - name: gitconfig
       secret:
@@ -84,7 +84,7 @@ singleuser:
         - -c
         - >
           /bin/chown -R jovyan /home/jovyan;
-          /usr/bin/su - jovyan -c "/opt/conda/bin/pip install jupyterlab-execute-time jupyterlab-horizon-theme mlflow==3.7.0 psycopg2-binary boto3 dotenv optuna";
+          /usr/bin/su - jovyan -c "/opt/conda/bin/pip install jupyterlab-execute-time jupyterlab-horizon-theme mlflow-skinny==3.7.0 shap dotenv optuna";
   extraLabels:
     sidecar.istio.io/inject: "true"
   extraEnv:

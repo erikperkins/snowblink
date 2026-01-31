@@ -21,6 +21,6 @@ spec:
       database: mlflow
       owner: mlflow
       secret: 
-        name: mlflow
+        name: mlflow-postgresql
   monitoring:
     enablePodMonitor: false
