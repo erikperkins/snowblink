@@ -1,0 +1,4 @@
+services:
+  prefect:
+    image: erikperkins/prefect:deploy
+    build: .

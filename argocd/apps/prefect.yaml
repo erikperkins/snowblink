@@ -6,16 +6,30 @@ metadata:
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "40"
+  labels:
+    application: prefect
 spec:
-  project: glint
-  source:
-    repoURL: git@github.com:erikperkins/glint
-    path: argocd/prefect
-    targetRevision: HEAD
+  project: snowblink
+  sources:
+  - repoURL: https://prefecthq.github.io/prefect-helm
+    chart: prefect-server
+    targetRevision: 2025.12.18195323
     helm:
       valueFiles:
-      - values.yaml
+      - $snowblink/argocd/prefect/prefect-server/values.yaml
+  - repoURL: https://prefecthq.github.io/prefect-helm
+    chart: prefect-worker
+    targetRevision: 2025.12.18195323
+    helm:
+      valueFiles:
+      - $snowblink/argocd/prefect/prefect-worker/values.yaml
+  - repoURL: git@github.com:erikperkins/snowblink
+    targetRevision:
+    ref: snowblink
+  - repoURL: git@github.com:erikperkins/snowblink
+    path: argocd/prefect/manifests
+    targetRevision: HEAD
   destination:
     namespace: prefect
     name: in-cluster
@@ -28,3 +42,13 @@ spec:
     - CreateNamespace=true
     - ApplyOutOfSyncOnly=true
     - ServerSideApply=true
+  ignoreDifferences:
+  - group: external-secrets.io  
+    kind: ExternalSecret
+    jqPathExpressions:
+    - .spec.data[].remoteRef.conversionStrategy
+    - .spec.data[].remoteRef.decodingStrategy
+    - .spec.data[].remoteRef.metadataPolicy
+    - .spec.dataFrom[].extract.conversionStrategy
+    - .spec.dataFrom[].extract.decodingStrategy
+    - .spec.dataFrom[].extract.metadataPolicy

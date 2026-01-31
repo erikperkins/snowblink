@@ -1,0 +1,12 @@
+worker:
+  revisionHistoryLimit: 1
+  apiConfig: selfHostedServer
+  selfHostedServerApiConfig:
+    apiUrl: http://prefect-server.prefect.svc.cluster.local:4200/api
+  livenessProbe:
+    enabled: true
+  config:
+    workPool: pool
+    jobNamespace: prefect
+    baseJobTemplate:
+      existingConfigMapName: basejobtemplate

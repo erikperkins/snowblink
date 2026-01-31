@@ -1,3 +1,7 @@
 pymilvus==2.6.5
-dspy==3.0.4
+litellm==1.81.1
 datasets==4.4.2
+mlflow==3.7.0
+psycopg2-binary==2.9.11
+boto3==1.42.35
+prefect-shell==0.3.1

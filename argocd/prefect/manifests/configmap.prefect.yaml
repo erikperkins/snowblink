@@ -1,0 +1,89 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prefect
+data:
+  deploy: |
+    name: prefect
+    prefect-version: 3.5.0
+    build: null
+    push: null
+    pull:
+    - prefect.deployments.steps.git_clone:
+        id: clone-step
+        repository: https://github.com/erikperkins/snowblink.git
+        branch: master
+        credentials: "{{ prefect.blocks.github-credentials.snowblink }}"
+        directories:
+          - prefect
+    - prefect.deployments.steps.pip_install_requirements:
+        directory: snowblink-master/prefect
+        requirements_file: requirements.txt
+    deployments:
+    - name: milvus
+      version: 0.0.1
+      tags: ["chat", "etl"]
+      description: Populate milvus
+      schedule:
+        cron: "0 1 1 1 *"
+      flow_name: populate
+      entrypoint: prefect/milvus/populate.py:main
+      parameters:
+        dataset_name: jamescalam/ai-arxiv2-chunks
+        collection_name: arxiv
+        limit: 100
+      work_pool:
+        name: pool
+        work_queue_name: null
+        job_variables:
+          finished_job_ttl: 120
+          env:
+          - name: GITHUB_PERSONAL_ACCESS_TOKEN
+            valueFrom:
+              secretKeyRef:
+                name: github
+                key: token
+    - name: mlflow
+      version: 0.0.1
+      tags: ["mlflow"]
+      description: Mlflow garbage collection
+      schedule:
+        cron: "*/10 * * * *"
+      flow_name: gc
+      entrypoint: prefect/mlflow/gc.py:main
+      work_pool:
+        name: pool
+        work_queue_name: null
+        job_variables:
+          finished_job_ttl: 120
+          env:
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: mlflow
+                key: AWS_ACCESS_KEY_ID
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: mlflow
+                key: AWS_SECRET_ACCESS_KEY
+          - name: MLFLOW_S3_ENDPOINT_URL
+            valueFrom:
+              secretKeyRef:
+                name: mlflow
+                key: MLFLOW_S3_ENDPOINT_URL
+          - name: MLFLOW_S3_IGNORE_TLS
+            valueFrom:
+              secretKeyRef:
+                name: mlflow
+                key: MLFLOW_S3_IGNORE_TLS
+          - name: MLFLOW_TRACKING_URI
+            valueFrom:
+              secretKeyRef:
+                name: mlflow
+                key: MLFLOW_TRACKING_URI
+          - name: MLFLOW_BACKEND_STORE
+            valueFrom:
+              secretKeyRef:
+                name: mlflow
+                key: MLFLOW_BACKEND_STORE

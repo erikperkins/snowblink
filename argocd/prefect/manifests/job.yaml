@@ -1,0 +1,32 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: deploy
+  annotations:
+    argocd.argoproj.io/hook: PostSync
+    argocd.argoproj.io/hook-delete-policy: HookSucceeded
+spec:
+  template:
+    spec:
+      containers:
+      - name: deploy
+        image: erikperkins/prefect:deploy
+        imagePullPolicy: Always
+        command: ["python", "main.py"]
+        env:
+        - name: GITHUB_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: github
+              key: token
+        volumeMounts:
+        - name: deploy
+          mountPath: /opt/app/prefect.yaml
+          subPath: deploy
+      volumes:
+      - name: deploy
+        configMap:
+          name: prefect
+      restartPolicy: Never
+  backoffLimit: 5
+  ttlSecondsAfterFinished: 300

@@ -6,12 +6,13 @@ from pymilvus import (
   Function,
   FunctionType
 )
-from dspy import Embedder
+from litellm import embedding
 from uuid import uuid3, NAMESPACE_URL
 from dataclasses import dataclass
 from datasets import Dataset, load_dataset
+from typing import Optional
 from tqdm import tqdm
-import logging
+import numpy as np
 
 
 CONTEXT_LENGTH = 1024
@@ -23,6 +24,19 @@ class CorpusFields:
   id: str
   content: str
   metadata: list[str]
+
+
+class Embedder:
+  def __init__(self, api_base: str, model: str, max_seq_len: int, batch_size: int):
+    self.api_base = api_base
+    self.model = model
+    self.max_seq_len = max_seq_len
+    self.batch_size = batch_size
+
+  def __call__(self, input: list[str]) -> np.ndarray:
+    response = embedding(input = input, model = self.model, api_base = self.api_base)
+    return np.array([item["embedding"] for item in response.data], dtype = np.float32)
+
 
 @task
 def populate(
@@ -146,7 +160,7 @@ def populate(
 
 
 @flow
-def main(dataset_name: str, collection_name: str, limit: int):
+def main(dataset_name: str, collection_name: str, limit: Optional[int] = None):
   dataset = load_dataset(dataset_name, split = f"train[:{limit or ''}]")
 
   corpus_fields = CorpusFields(

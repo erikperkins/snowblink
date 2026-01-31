@@ -1,2 +1,0 @@
-api.url = "http://prefect.k8s.local/api"
-api.tls_insecure_skip_verify = true

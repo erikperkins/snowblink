@@ -1,0 +1,15 @@
+server:
+  revisionHistoryLimit: 1
+  livenessProbe:
+    enabled: true
+  readinessProbe:
+    enabled: true
+  uiConfig:
+    prefectUiApiUrl: "https://prefect.snowb.link/api"
+  podAnnotations:
+    instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
+secret:
+  create: false
+  name: prefect
+postgresql:
+  enabled: false
