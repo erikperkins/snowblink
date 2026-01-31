@@ -1,0 +1,11 @@
+services:
+  api:
+    image: erikperkins/api:db08d22
+    build: api
+    ports:
+    - 8000:8000
+  ui:
+    image: erikperkins/chat:0fc1930
+    build: ui
+    ports:
+    - 8501:8501

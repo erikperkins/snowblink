@@ -1,0 +1,6 @@
+services:
+  ui:
+    image: erikperkins/chat:e07da4e
+    build: .
+    ports:
+    - 8501:8501

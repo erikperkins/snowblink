@@ -23,7 +23,7 @@ class HealthCheck(BaseModel):
   status: str = "OK"
 
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("uvicorn.info")
 
 litellm.callbacks = ["otel"]
 
@@ -126,4 +126,3 @@ async def count(messages: list[Message]) -> StreamingResponse:
       yield json.dumps(dump)
 
   return StreamingResponse(counter(), media_type = "application/json")
-

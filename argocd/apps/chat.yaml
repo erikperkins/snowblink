@@ -6,11 +6,13 @@ metadata:
   finalizers:
   - resources-finalizer.argocd.argoproj.io
   annotations:
-    argocd.argoproj.io/sync-wave: "2"
+    argocd.argoproj.io/sync-wave: "30"
+  labels:
+    application: chat
 spec:
-  project: glint
+  project: snowblink
   source:
-    repoURL: git@github.com:erikperkins/glint
+    repoURL: git@github.com:erikperkins/snowblink
     path: argocd/chat
     targetRevision: HEAD
     helm:
