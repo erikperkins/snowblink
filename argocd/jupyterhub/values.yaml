@@ -15,9 +15,9 @@ singleuser:
     kubespawner_override:
       image: erikperkins/pyspark-notebook:spark-4.0.0
   - display_name: "Pytorch"
-    description: "Pytorch / CUDA 12 / Python 3.13.7 Notebook"
+    description: "Pytorch / CUDA 13 / Python 3.13.11 Notebook"
     kubespawner_override:
-      image: quay.io/jupyter/pytorch-notebook:cuda12-python-3.13.7
+      image: quay.io/jupyter/pytorch-notebook:cuda13-python-3.13.11
       tolerations:
       - key: compute
         operator: Equal
