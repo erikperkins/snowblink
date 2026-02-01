@@ -1,0 +1,9 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: auth
+spec:
+  name: auth
+  owner: mlflow
+  cluster:
+    name: mlflow

@@ -74,3 +74,8 @@
 
 ### Mlflow versions
 - client an server versions of mlflow must match. mlflow performs database migrations; in particular, `mlflow gc` will force a migration. if the mlflow versions do not match between client and server, the migrations will put the database into an inconsistent state
+
+### Mlflow authentication
+- basic auth requires username and password to be supplied to jupyterhub singleuser server; mount volume at [~/.mlflow/credentials](https://mlflow.org/docs/latest/self-hosting/security/basic-http-auth/#using-credentials-file)
+- prefect `mlflow gc` job needs auth credentials; pass in as environment variables
+- jupyter notebook needs full `mlflow` library for authentication, not just `mlflow-skinny`

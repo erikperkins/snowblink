@@ -87,3 +87,13 @@ data:
               secretKeyRef:
                 name: mlflow
                 key: MLFLOW_BACKEND_STORE
+          - name: MLFLOW_TRACKING_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: mlflow
+                key: MLFLOW_TRACKING_USERNAME
+          - name: MLFLOW_TRACKING_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: mlflow
+                key: MLFLOW_TRACKING_PASSWORD

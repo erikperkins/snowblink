@@ -2,8 +2,8 @@ backendStore:
   databaseMigration: true
   postgres:
     enabled: true
-    host: mlflow-rw.postgresql.svc.cluster.local
-    port: 5432
+    host: &pghost mlflow-rw.postgresql.svc.cluster.local
+    port: &pgport 5432
     database: mlflow
   existingDatabaseSecret:
     name: mlflow-postgresql
@@ -29,3 +29,19 @@ serviceMonitor:
   namespace: prometheus
 podAnnotations:
   instrumentation.opentelemetry.io/inject-python: "opentelemetry/instrumentation"
+auth:
+  enabled: true
+  existingAdminSecret:
+    name: mlflow-admin
+    usernameKey: username
+    passwordKey: password
+  postgres:
+    enabled: true
+    host: *pghost
+    port: *pgport
+    database: auth
+    existingSecret:
+      name: mlflow-postgresql
+      usernameKey: username
+      passwordKey: password
+    driver: psycopg2

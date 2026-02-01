@@ -47,6 +47,9 @@ singleuser:
     - name: gitconfig
       secret:
         secretName: gitconfig
+    - name: mlflow
+      secret:
+        secretName: mlflow
     extraVolumeMounts:
     - name: notebooks
       mountPath: /home/jovyan/snowblink
@@ -57,6 +60,9 @@ singleuser:
     - name: gitconfig
       mountPath: /home/jovyan/.gitconfig
       subPath: gitconfig
+    - name: mlflow
+      mountPath: /home/jovyan/.mlflow/credentials
+      subPath: credentials
   initContainers:
   - name: git
     image: alpine/git:v2.52.0
@@ -84,7 +90,7 @@ singleuser:
         - -c
         - >
           /bin/chown -R jovyan /home/jovyan;
-          /usr/bin/su - jovyan -c "/opt/conda/bin/pip install jupyterlab-execute-time jupyterlab-horizon-theme mlflow-skinny==3.7.0 shap dotenv optuna";
+          /usr/bin/su - jovyan -c "/opt/conda/bin/pip install jupyterlab-execute-time jupyterlab-horizon-theme mlflow==3.7.0 shap dotenv optuna";
   extraLabels:
     sidecar.istio.io/inject: "true"
   extraEnv:
