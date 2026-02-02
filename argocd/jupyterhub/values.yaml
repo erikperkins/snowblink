@@ -32,7 +32,7 @@ singleuser:
   cmd: null
   uid: 0
   cpu:
-    guarantee: 2
+    guarantee: 1
   memory:
     guarantee: 1G
   storage:
@@ -77,8 +77,8 @@ singleuser:
     - name: GITHUB_ACCESS_TOKEN
       valueFrom:
         secretKeyRef:
-          name: github
-          key: token
+          name: dotenv
+          key: github
     volumeMounts:
     - name: notebooks
       mountPath: /git
@@ -90,26 +90,11 @@ singleuser:
         - -c
         - >
           /bin/chown -R jovyan /home/jovyan;
-          /usr/bin/su - jovyan -c "/opt/conda/bin/pip install jupyterlab-execute-time jupyterlab-horizon-theme uv mlflow==3.7.0 shap dotenv optuna";
+          /usr/bin/su - jovyan -c "/opt/conda/bin/pip install jupyterlab-execute-time jupyter-resource-usage jupyterlab-horizon-theme uv mlflow==3.7.0 shap dotenv optuna";
   extraLabels:
     sidecar.istio.io/inject: "true"
   extraEnv:
     GRANT_SUDO: "yes"
-    AWS_ACCESS_KEY_ID:
-      valueFrom:
-        secretKeyRef:
-          name: aws
-          key: awsAccessKeyId
-    AWS_SECRET_ACCESS_KEY:
-      valueFrom:
-        secretKeyRef:
-          name: aws
-          key: awsSecretAccessKey
-    HF_TOKEN:
-      valueFrom:
-        secretKeyRef:
-          name: huggingface
-          key: token
   extraFiles:
     # ipython_kernel_config.py:
     #   mountPath: /home/jovyan/.ipython/profile_default/ipython_kernel_config.py
@@ -239,11 +224,6 @@ hub:
         secretKeyRef:
           name: oauth
           key: oauthCallbackUrl
-    GITHUB_ACCESS_TOKEN:
-      valueFrom:
-        secretKeyRef:
-          name: github
-          key: token
     CONFIGPROXY_AUTH_TOKEN:
       valueFrom:
         secretKeyRef:
@@ -262,7 +242,6 @@ hub:
       import os
       async def pre_spawn_hook(spawner):
         auth_state = await spawner.user.get_auth_state()
-        spawner.environment["GITHUB_ACCESS_TOKEN"] = os.getenv("GITHUB_ACCESS_TOKEN")
       c.KubeSpawner.pre_spawn_hook = pre_spawn_hook
     modify_pod_hook: |
       from kubernetes_asyncio import client
