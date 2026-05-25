@@ -19,4 +19,10 @@ terraform {
   }
 
   required_version = "~> 1.13"
+
+  backend "s3" {
+    bucket = "snowblink"
+    key = "terraform/prod/terraform.tfstate"
+    region = "us-east-1"
+  }
 }
