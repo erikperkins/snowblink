@@ -1,0 +1,17 @@
+name: Terraform
+
+on:
+  workflow_dispatch:
+
+env: {}
+
+jobs:
+  terraform:
+    name: Terraform Plan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v3
